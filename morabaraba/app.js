@@ -11,7 +11,7 @@ import {
   applyMove,
 } from './rules.js';
 import { chooseMove } from './ai.js';
-import { sound } from './sound.js?v=2';
+import { sound } from './sound.js?v=3';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BOARD_PADDING = 66;
