@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#16191e" />
+  <title>Morabaraba (Umlabalaba) — 2D Strategy Board Game</title>
+  <meta
+    name="description"
+    content="Play Morabaraba (Umlabalaba), the traditional Southern African strategy board game, with 2P or AI opponent, drag-and-drop pieces, double-mill captures, and mobile-friendly touch controls."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <h1 class="brand-title">Morabaraba</h1>
+        <span class="brand-sub">Umlabalaba</span>
+      </div>
+      <div class="header-chips">
+        <button type="button" class="mode-chip" id="btn-mode" aria-label="Game mode and AI setup">
+          <span class="mode-chip-text" id="mode-chip-text">2P</span>
+          <svg class="chip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="phase-chip" id="phase-indicator" aria-live="polite">
+          <span class="phase-value" id="phase-value">Placing</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="players-strip" aria-label="Players status">
+      <article class="player-card is-active" id="player-card-light" data-player="light">
+        <div class="player-swatch swatch-light" aria-hidden="true"></div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span class="player-name">
+              Light
+              <span class="role-badge" id="role-light" hidden>You</span>
+            </span>
+            <span class="player-phase-tag" id="phase-tag-light">Placing</span>
+          </div>
+          <div class="player-counts">
+            <span class="count-item" title="Cows left to place">
+              <strong id="hand-light">12</strong> left
+            </span>
+            <span class="count-sep" aria-hidden="true">·</span>
+            <span class="count-item" title="Cows on board">
+              <strong id="board-light">0</strong> on board
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <article class="player-card" id="player-card-dark" data-player="dark">
+        <div class="player-swatch swatch-dark" aria-hidden="true"></div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span class="player-name">
+              Dark
+              <span class="role-badge" id="role-dark" hidden>AI</span>
+            </span>
+            <span class="player-phase-tag" id="phase-tag-dark">Placing</span>
+          </div>
+          <div class="player-counts">
+            <span class="count-item" title="Cows left to place">
+              <strong id="hand-dark">12</strong> left
+            </span>
+            <span class="count-sep" aria-hidden="true">·</span>
+            <span class="count-item" title="Cows on board">
+              <strong id="board-dark">0</strong> on board
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="status-banner" id="status-banner" role="status" aria-live="polite">
+      <div class="status-main">
+        <span class="capture-pill" id="capture-pill" hidden>2 captures</span>
+        <span class="status-text" id="status-text">Light to play — tap any point to place a cow</span>
+      </div>
+      <button type="button" class="banner-action" id="btn-play-again" hidden>
+        Play Again
+      </button>
+    </section>
+
+    <main class="board-stage" aria-label="Morabaraba game board">
+      <div class="board-frame">
+        <svg
+          id="board-svg"
+          class="board-svg"
+          viewBox="0 0 600 600"
+          role="img"
+          aria-label="24-node Morabaraba board"
+        >
+          <defs>
+            <!-- Warm walnut surface gradient -->
+            <radialGradient id="wood-surface" cx="48%" cy="44%" r="72%">
+              <stop offset="0%" stop-color="#cfa26e" />
+              <stop offset="58%" stop-color="#ba8852" />
+              <stop offset="100%" stop-color="#9e6d3d" />
+            </radialGradient>
+
+            <!-- Subtle wood grain overlay pattern -->
+            <pattern id="wood-grain" width="120" height="48" patternUnits="userSpaceOnUse">
+              <path
+                d="M0 8 Q 30 5, 60 9 T 120 8 M0 22 Q 35 26, 70 21 T 120 23 M0 38 Q 28 34, 64 39 T 120 37"
+                fill="none"
+                stroke="#6e4420"
+                stroke-width="1.2"
+                stroke-opacity="0.11"
+              />
+              <path
+                d="M0 15 Q 40 17, 80 14 T 120 16 M0 31 Q 32 29, 68 32 T 120 30"
+                fill="none"
+                stroke="#f5d9b2"
+                stroke-width="0.9"
+                stroke-opacity="0.08"
+              />
+            </pattern>
+
+            <!-- Ivory Light cow gradient -->
+            <radialGradient id="cow-light-grad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fffef9" />
+              <stop offset="55%" stop-color="#f1e4cf" />
+              <stop offset="100%" stop-color="#cfb997" />
+            </radialGradient>
+
+            <!-- Obsidian Dark cow gradient with rich sheen -->
+            <radialGradient id="cow-dark-grad" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#525b68" />
+              <stop offset="42%" stop-color="#20252d" />
+              <stop offset="100%" stop-color="#0b0e12" />
+            </radialGradient>
+
+            <!-- Soft grounding shadow for seated pieces -->
+            <filter id="piece-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="3.5" stdDeviation="3" flood-color="#1a1109" flood-opacity="0.46" />
+            </filter>
+
+            <!-- Deeper elevated shadow when a cow is picked up / dragged -->
+            <filter id="drag-shadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="14" stdDeviation="7.5" flood-color="#120b05" flood-opacity="0.56" />
+            </filter>
+
+            <!-- Subtle glow for formed mill lines -->
+            <filter id="mill-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Board wooden slab -->
+          <rect x="12" y="12" width="576" height="576" rx="22" fill="url(#wood-surface)" />
+          <rect x="12" y="12" width="576" height="576" rx="22" fill="url(#wood-grain)" />
+          <rect
+            x="14"
+            y="14"
+            width="572"
+            height="572"
+            rx="20"
+            fill="none"
+            stroke="#f5d8b1"
+            stroke-opacity="0.28"
+            stroke-width="1.5"
+          />
+
+          <!-- Dynamic SVG layers populated by app.js -->
+          <g id="layer-lines"></g>
+          <g id="layer-mills"></g>
+          <g id="layer-pips"></g>
+          <g id="layer-targets"></g>
+          <g id="layer-pieces"></g>
+          <g id="layer-hits"></g>
+          <g id="layer-drag" pointer-events="none"></g>
+        </svg>
+      </div>
+    </main>
+
+    <footer class="control-bar" aria-label="Game controls">
+      <button type="button" class="ctrl-btn" id="btn-undo" disabled aria-label="Undo last move">
+        <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 14 4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </svg>
+        <span class="ctrl-label">Undo</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btn-sound" aria-pressed="true" aria-label="Toggle sound">
+        <svg class="ctrl-icon" id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="ctrl-icon" id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <span class="ctrl-label" id="label-sound">Sound</span>
+      </button>
+
+      <button type="button" class="ctrl-btn ctrl-btn-reset" id="btn-reset" aria-label="Reset game">
+        <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="ctrl-label">Reset</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Compact New Game / Mode Setup Modal -->
+  <div class="modal-backdrop" id="setup-modal" hidden role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="setup-modal-title">Game Setup</h2>
+        <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="setup-group">
+        <span class="setup-label">Mode</span>
+        <div class="seg-control seg-2" role="radiogroup" aria-label="Game mode">
+          <button type="button" class="seg-btn" data-setup-mode="2p" aria-checked="true">2 Players</button>
+          <button type="button" class="seg-btn" data-setup-mode="ai" aria-checked="false">vs AI</button>
+        </div>
+      </div>
+
+      <div class="setup-ai-options" id="setup-ai-options" hidden>
+        <div class="setup-group">
+          <span class="setup-label">AI Difficulty</span>
+          <div class="seg-control seg-3" role="radiogroup" aria-label="AI difficulty">
+            <button type="button" class="seg-btn" data-setup-diff="easy" aria-checked="false">Easy</button>
+            <button type="button" class="seg-btn" data-setup-diff="medium" aria-checked="true">Medium</button>
+            <button type="button" class="seg-btn" data-setup-diff="hard" aria-checked="false">Hard</button>
+          </div>
+          <p class="setup-hint" id="setup-diff-hint">Tactical alpha-beta search (balanced challenge).</p>
+        </div>
+
+        <div class="setup-group">
+          <span class="setup-label">Your Color</span>
+          <div class="seg-control seg-3" role="radiogroup" aria-label="Your color">
+            <button type="button" class="seg-btn" data-setup-color="light" aria-checked="true">Light</button>
+            <button type="button" class="seg-btn" data-setup-color="random" aria-checked="false">Random</button>
+            <button type="button" class="seg-btn" data-setup-color="dark" aria-checked="false">Dark</button>
+          </div>
+          <p class="setup-hint" id="setup-color-hint">Light moves first; Dark moves second.</p>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-secondary" id="btn-setup-cancel">Cancel</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="btn-setup-start">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
