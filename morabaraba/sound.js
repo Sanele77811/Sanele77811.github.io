@@ -61,14 +61,14 @@ class SoundEngine {
     if (this.masterGain) return;
 
     const master = ctx.createGain();
-    master.gain.setValueAtTime(0.92, ctx.currentTime);
+    master.gain.setValueAtTime(0.95, ctx.currentTime);
 
-    // Optional soft limiter so louder double-clicks/chimes stay punchy without clipping
+    // Gentle limiter preserves dynamic punch while preventing clipping on loud captures
     if (typeof ctx.createDynamicsCompressor === 'function') {
       const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.setValueAtTime(-3, ctx.currentTime);
+      limiter.threshold.setValueAtTime(-2, ctx.currentTime);
       limiter.knee.setValueAtTime(6, ctx.currentTime);
-      limiter.ratio.setValueAtTime(8, ctx.currentTime);
+      limiter.ratio.setValueAtTime(10, ctx.currentTime);
       limiter.attack.setValueAtTime(0.002, ctx.currentTime);
       limiter.release.setValueAtTime(0.08, ctx.currentTime);
       master.connect(limiter);
@@ -115,7 +115,6 @@ class SoundEngine {
       }
 
       if (!this.primed || this.ctx.state !== 'running') {
-        // Play a 1-sample silent buffer synchronously to satisfy iOS unlock heuristic
         const silent = this.ctx.createBuffer(1, 1, 22050);
         const src = this.ctx.createBufferSource();
         src.buffer = silent;
@@ -163,21 +162,24 @@ class SoundEngine {
   }
 
   /**
-   * Synthesizes a crisp, mobile-audible wooden chess knock
-   * (filtered noise impact click + woody body resonance + subtle wood overtone).
+   * Synthesizes a clean wooden impact (bandpass noise transient + resonant body + optional wood crack).
    */
   _woodKnock({
     delay = 0,
-    clickFreq = 1350,
-    clickQ = 1.25,
-    clickGain = 0.52,
-    clickDur = 0.024,
-    bodyFreq = 290,
-    bodyEndFreq = 135,
-    bodyGain = 0.48,
-    bodyDur = 0.062,
+    clickFreq = 1400,
+    clickQ = 1.4,
+    clickGain = 0.34,
+    clickDur = 0.018,
+    bodyFreq = 280,
+    bodyEndFreq = 160,
+    bodyGain = 0.3,
+    bodyDur = 0.04,
+    bodyType = 'triangle',
+    bodyFilterFreq = 820,
     overtoneFreq = 720,
-    overtoneGain = 0.16,
+    overtoneEndFreq = 490,
+    overtoneGain = 0.1,
+    overtoneDur = 0.022,
   } = {}) {
     const ctx = this._ensureContext();
     if (!ctx) return;
@@ -185,7 +187,7 @@ class SoundEngine {
     const now = Math.max(ctx.currentTime, 0) + delay;
     const dest = this.outputNode;
 
-    // 1. Crisp wood-on-wood impact transient
+    // 1. Filtered noise impact transient
     if (this.noiseBuffer && clickGain > 0) {
       const noise = ctx.createBufferSource();
       noise.buffer = this.noiseBuffer;
@@ -197,7 +199,7 @@ class SoundEngine {
 
       const clickAmp = ctx.createGain();
       clickAmp.gain.setValueAtTime(0.0001, now);
-      clickAmp.gain.exponentialRampToValueAtTime(clickGain, now + 0.0018);
+      clickAmp.gain.exponentialRampToValueAtTime(clickGain, now + 0.0015);
       clickAmp.gain.exponentialRampToValueAtTime(0.0001, now + clickDur);
 
       noise.connect(bp);
@@ -207,20 +209,20 @@ class SoundEngine {
       noise.stop(now + clickDur + 0.01);
     }
 
-    // 2. Woody resonant body knock (tuned cleanly for iPhone speakers)
+    // 2. Woody resonant body tone / thud
     if (bodyGain > 0) {
       const osc = ctx.createOscillator();
-      osc.type = 'triangle';
+      osc.type = bodyType;
       osc.frequency.setValueAtTime(bodyFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(45, bodyEndFreq), now + bodyDur);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, bodyEndFreq), now + bodyDur);
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(920, now);
+      lp.frequency.setValueAtTime(bodyFilterFreq, now);
 
       const bodyAmp = ctx.createGain();
       bodyAmp.gain.setValueAtTime(0.0001, now);
-      bodyAmp.gain.exponentialRampToValueAtTime(bodyGain, now + 0.0025);
+      bodyAmp.gain.exponentialRampToValueAtTime(bodyGain, now + 0.002);
       bodyAmp.gain.exponentialRampToValueAtTime(0.0001, now + bodyDur);
 
       osc.connect(lp);
@@ -230,26 +232,26 @@ class SoundEngine {
       osc.stop(now + bodyDur + 0.012);
     }
 
-    // 3. Short hollow-wood knock harmonic for clear phone-speaker definition
+    // 3. Crisp wood overtone crack
     if (overtoneGain > 0) {
       const ping = ctx.createOscillator();
       ping.type = 'sine';
       ping.frequency.setValueAtTime(overtoneFreq, now);
-      ping.frequency.exponentialRampToValueAtTime(overtoneFreq * 0.68, now + 0.028);
+      ping.frequency.exponentialRampToValueAtTime(Math.max(80, overtoneEndFreq), now + overtoneDur);
 
       const pingAmp = ctx.createGain();
       pingAmp.gain.setValueAtTime(0.0001, now);
-      pingAmp.gain.exponentialRampToValueAtTime(overtoneGain, now + 0.002);
-      pingAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+      pingAmp.gain.exponentialRampToValueAtTime(overtoneGain, now + 0.0015);
+      pingAmp.gain.exponentialRampToValueAtTime(0.0001, now + overtoneDur);
 
       ping.connect(pingAmp);
       pingAmp.connect(dest);
       ping.start(now);
-      ping.stop(now + 0.035);
+      ping.stop(now + overtoneDur + 0.01);
     }
   }
 
-  _tone({ freq, endFreq = freq, duration = 0.24, type = 'sine', gain = 0.28, delay = 0 }) {
+  _tone({ freq, endFreq = freq, duration = 0.2, type = 'sine', gain = 0.2, delay = 0 }) {
     const ctx = this._ensureContext();
     if (!ctx) return;
 
@@ -264,7 +266,7 @@ class SoundEngine {
     }
 
     amp.gain.setValueAtTime(0.0001, now);
-    amp.gain.exponentialRampToValueAtTime(gain, now + 0.008);
+    amp.gain.exponentialRampToValueAtTime(gain, now + 0.006);
     amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(amp);
@@ -276,16 +278,18 @@ class SoundEngine {
   /** Clear audible test click when toggling Sound from Off to On */
   playTestClick() {
     this._woodKnock({
-      clickFreq: 1600,
-      clickQ: 1.3,
-      clickGain: 0.52,
-      clickDur: 0.022,
-      bodyFreq: 340,
-      bodyEndFreq: 175,
-      bodyGain: 0.45,
-      bodyDur: 0.052,
-      overtoneFreq: 860,
-      overtoneGain: 0.2,
+      clickFreq: 1650,
+      clickQ: 1.35,
+      clickGain: 0.44,
+      clickDur: 0.02,
+      bodyFreq: 320,
+      bodyEndFreq: 180,
+      bodyGain: 0.36,
+      bodyDur: 0.044,
+      overtoneFreq: 840,
+      overtoneEndFreq: 560,
+      overtoneGain: 0.14,
+      overtoneDur: 0.022,
     });
   }
 
@@ -293,15 +297,17 @@ class SoundEngine {
   playSelect() {
     this._woodKnock({
       clickFreq: 1750,
-      clickQ: 1.8,
-      clickGain: 0.34,
-      clickDur: 0.016,
-      bodyFreq: 360,
-      bodyEndFreq: 210,
-      bodyGain: 0.26,
-      bodyDur: 0.036,
-      overtoneFreq: 920,
-      overtoneGain: 0.12,
+      clickQ: 1.9,
+      clickGain: 0.22,
+      clickDur: 0.014,
+      bodyFreq: 350,
+      bodyEndFreq: 230,
+      bodyGain: 0.18,
+      bodyDur: 0.03,
+      overtoneFreq: 880,
+      overtoneEndFreq: 620,
+      overtoneGain: 0.07,
+      overtoneDur: 0.016,
     });
   }
 
@@ -309,108 +315,121 @@ class SoundEngine {
   playReturn() {
     this._woodKnock({
       clickFreq: 1050,
-      clickQ: 1.5,
-      clickGain: 0.3,
-      clickDur: 0.018,
-      bodyFreq: 230,
-      bodyEndFreq: 135,
-      bodyGain: 0.28,
-      bodyDur: 0.044,
-      overtoneFreq: 560,
-      overtoneGain: 0.09,
+      clickQ: 1.6,
+      clickGain: 0.22,
+      clickDur: 0.016,
+      bodyFreq: 235,
+      bodyEndFreq: 145,
+      bodyGain: 0.22,
+      bodyDur: 0.036,
+      overtoneFreq: 540,
+      overtoneEndFreq: 380,
+      overtoneGain: 0.06,
+      overtoneDur: 0.018,
     });
   }
 
-  /** Crisp chess-style wooden clack/thud when placing a cow */
+  /**
+   * Light, clean wooden tap for placing a cow (~40ms transient + gentle wood tone).
+   * Intentionally moderate volume so captures feel noticeably punchier.
+   */
   playPlace() {
     this._woodKnock({
-      clickFreq: 1320,
-      clickQ: 1.25,
-      clickGain: 0.54,
-      clickDur: 0.024,
-      bodyFreq: 285,
-      bodyEndFreq: 132,
-      bodyGain: 0.52,
-      bodyDur: 0.064,
-      overtoneFreq: 720,
-      overtoneGain: 0.18,
-    });
-  }
-
-  /** Clean wooden move clack (with a soft lift hint for Flying moves) */
-  playMove(isFly = false) {
-    if (isFly) {
-      this._woodKnock({
-        delay: 0,
-        clickFreq: 2000,
-        clickQ: 2.0,
-        clickGain: 0.22,
-        clickDur: 0.018,
-        bodyFreq: 350,
-        bodyEndFreq: 225,
-        bodyGain: 0.16,
-        bodyDur: 0.032,
-        overtoneFreq: 980,
-        overtoneGain: 0.08,
-      });
-    }
-    this._woodKnock({
-      delay: isFly ? 0.036 : 0,
       clickFreq: 1420,
-      clickQ: 1.3,
-      clickGain: 0.52,
-      clickDur: 0.022,
-      bodyFreq: 300,
-      bodyEndFreq: 142,
-      bodyGain: 0.48,
-      bodyDur: 0.058,
-      overtoneFreq: 760,
-      overtoneGain: 0.17,
+      clickQ: 1.45,
+      clickGain: 0.34,
+      clickDur: 0.018,
+      bodyFreq: 290,
+      bodyEndFreq: 165,
+      bodyGain: 0.3,
+      bodyDur: 0.042,
+      overtoneFreq: 740,
+      overtoneEndFreq: 510,
+      overtoneGain: 0.1,
+      overtoneDur: 0.02,
     });
   }
 
-  /** Sharper chess-style double-click / knock for captures */
-  playCapture() {
-    // First sharper piece-on-piece click
+  /**
+   * Light, clean wooden tap for moving / flying a cow (~40ms).
+   */
+  playMove(isFly = false) {
+    this._woodKnock({
+      clickFreq: isFly ? 1620 : 1480,
+      clickQ: 1.45,
+      clickGain: 0.34,
+      clickDur: 0.018,
+      bodyFreq: isFly ? 315 : 300,
+      bodyEndFreq: isFly ? 180 : 170,
+      bodyGain: 0.3,
+      bodyDur: 0.04,
+      overtoneFreq: isFly ? 820 : 760,
+      overtoneEndFreq: isFly ? 560 : 520,
+      overtoneGain: 0.1,
+      overtoneDur: 0.02,
+    });
+  }
+
+  /**
+   * Punchy, unmistakable chess-style capture takedown (~35–40% louder than a normal move):
+   * 1. Sharp woody collision snap (2–3 kHz bandpass burst + crisp crack)
+   * 2. ~35ms later: heavier downward pitch-sweep thud (260 Hz -> 90 Hz)
+   * On the 2nd hit of a double capture, adds a slightly sharper snap for extra payoff.
+   */
+  playCapture(isSecondCapture = false) {
+    // Stage 1 (0ms): Sharp woody collision snap (2–3 kHz bandpass)
     this._woodKnock({
       delay: 0,
-      clickFreq: 2050,
-      clickQ: 1.15,
-      clickGain: 0.58,
-      clickDur: 0.02,
-      bodyFreq: 370,
-      bodyEndFreq: 185,
-      bodyGain: 0.44,
-      bodyDur: 0.042,
-      overtoneFreq: 1040,
-      overtoneGain: 0.24,
+      clickFreq: isSecondCapture ? 2850 : 2400,
+      clickQ: isSecondCapture ? 1.05 : 1.15,
+      clickGain: isSecondCapture ? 0.66 : 0.6,
+      clickDur: 0.024,
+      bodyFreq: isSecondCapture ? 460 : 410,
+      bodyEndFreq: 210,
+      bodyGain: 0.34,
+      bodyDur: 0.032,
+      bodyFilterFreq: 1400,
+      overtoneFreq: isSecondCapture ? 1560 : 1260,
+      overtoneEndFreq: isSecondCapture ? 740 : 580,
+      overtoneGain: isSecondCapture ? 0.3 : 0.24,
+      overtoneDur: 0.024,
     });
-    // Second firm board knock (~44ms later)
+
+    // Stage 2 (+35ms): Heavier downward pitch-sweep thud (260 Hz -> 90 Hz)
     this._woodKnock({
-      delay: 0.044,
-      clickFreq: 1180,
-      clickQ: 1.2,
-      clickGain: 0.56,
-      clickDur: 0.026,
-      bodyFreq: 265,
-      bodyEndFreq: 118,
-      bodyGain: 0.56,
-      bodyDur: 0.07,
-      overtoneFreq: 660,
+      delay: 0.035,
+      clickFreq: 1120,
+      clickQ: 1.1,
+      clickGain: 0.48,
+      clickDur: 0.028,
+      bodyFreq: 260,
+      bodyEndFreq: 90,
+      bodyGain: isSecondCapture ? 0.68 : 0.62,
+      bodyDur: 0.095,
+      bodyType: 'triangle',
+      bodyFilterFreq: 760,
+      overtoneFreq: isSecondCapture ? 680 : 600,
+      overtoneEndFreq: 280,
       overtoneGain: 0.18,
+      overtoneDur: 0.035,
     });
+
+    // Subtle crisp harmonic glint on the 2nd takedown of a double capture
+    if (isSecondCapture) {
+      this._tone({ freq: 1174.66, duration: 0.09, type: 'sine', gain: 0.12, delay: 0.04 });
+    }
   }
 
-  /** Subtle warm chime when a mill (or double mill) is formed */
+  /**
+   * Quick, clean two-note chime when a mill triggers pending captures,
+   * timed tightly so it never blends into the subsequent capture takedown.
+   */
   playMill(millCount = 1) {
-    // Ground the move with its wooden clack first
     this.playPlace();
-    // Layer a clean, audible harmonic chime
-    this._tone({ freq: 659.25, duration: 0.28, type: 'sine', gain: 0.24, delay: 0.045 });
-    this._tone({ freq: 1318.5, duration: 0.2, type: 'sine', gain: 0.08, delay: 0.045 });
+    this._tone({ freq: 659.25, duration: 0.14, type: 'sine', gain: 0.2, delay: 0.045 });
+    this._tone({ freq: 880.0, duration: 0.18, type: 'sine', gain: 0.22, delay: 0.115 });
     if (millCount >= 2) {
-      this._tone({ freq: 880.0, duration: 0.3, type: 'sine', gain: 0.26, delay: 0.135 });
-      this._tone({ freq: 1046.5, duration: 0.36, type: 'sine', gain: 0.22, delay: 0.22 });
+      this._tone({ freq: 1046.5, duration: 0.2, type: 'sine', gain: 0.2, delay: 0.185 });
     }
   }
 
@@ -419,32 +438,34 @@ class SoundEngine {
     this._woodKnock({
       clickFreq: 1500,
       clickQ: 1.6,
-      clickGain: 0.38,
-      clickDur: 0.018,
-      bodyFreq: 310,
-      bodyEndFreq: 180,
-      bodyGain: 0.32,
-      bodyDur: 0.046,
-      overtoneFreq: 780,
-      overtoneGain: 0.12,
+      clickGain: 0.28,
+      clickDur: 0.016,
+      bodyFreq: 300,
+      bodyEndFreq: 185,
+      bodyGain: 0.24,
+      bodyDur: 0.038,
+      overtoneFreq: 760,
+      overtoneEndFreq: 520,
+      overtoneGain: 0.08,
+      overtoneDur: 0.018,
     });
   }
 
   /** Soft win / draw acoustic cue */
   playGameOver(isDraw = false) {
     if (isDraw) {
-      this._tone({ freq: 440, duration: 0.32, type: 'sine', gain: 0.24, delay: 0.06 });
-      this._tone({ freq: 392, duration: 0.44, type: 'sine', gain: 0.22, delay: 0.22 });
+      this._tone({ freq: 440, duration: 0.28, type: 'sine', gain: 0.2, delay: 0.08 });
+      this._tone({ freq: 392, duration: 0.38, type: 'sine', gain: 0.18, delay: 0.22 });
       return;
     }
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, idx) => {
       this._tone({
         freq,
-        duration: idx === notes.length - 1 ? 0.5 : 0.26,
+        duration: idx === notes.length - 1 ? 0.44 : 0.22,
         type: 'sine',
-        gain: 0.24,
-        delay: 0.06 + idx * 0.095,
+        gain: 0.2,
+        delay: 0.09 + idx * 0.085,
       });
     });
   }

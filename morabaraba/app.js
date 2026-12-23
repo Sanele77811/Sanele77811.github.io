@@ -11,7 +11,7 @@ import {
   applyMove,
 } from './rules.js';
 import { chooseMove } from './ai.js';
-import { sound } from './sound.js';
+import { sound } from './sound.js?v=2';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BOARD_PADDING = 66;
@@ -804,20 +804,20 @@ class MorabarabaApp {
       this.assignedNotice = null;
     }
 
-    // Chess-style audio feedback
-    if (next.status !== 'playing') {
-      if (move.type === 'capture') sound.playCapture();
-      else if (move.type === 'place') sound.playPlace();
-      else sound.playMove(move.type === 'fly');
-      sound.playGameOver(next.status === 'draw');
-    } else if (move.type === 'capture') {
-      sound.playCapture();
+    // Chess-style audio feedback (captures exclusively trigger playCapture)
+    const isSecondCapture = move.type === 'capture' && prev.lastMove?.type === 'capture';
+    if (move.type === 'capture') {
+      sound.playCapture(isSecondCapture);
     } else if (next.pendingCaptures > 0) {
       sound.playMill(next.pendingCaptures);
     } else if (move.type === 'place') {
       sound.playPlace();
     } else {
       sound.playMove(move.type === 'fly');
+    }
+
+    if (next.status !== 'playing') {
+      sound.playGameOver(next.status === 'draw');
     }
 
     this.render();
