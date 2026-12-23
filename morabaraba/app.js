@@ -33,12 +33,6 @@ const PLAYER_LABELS = {
   dark: 'Dark',
 };
 
-const DIFF_SHORT = {
-  easy: 'Easy',
-  medium: 'Med',
-  hard: 'Hard',
-};
-
 const DIFF_HINTS = {
   easy: 'Casual opponent — playful mix of random and basic mill moves.',
   medium: 'Tactical alpha-beta search (depth 2–3) — balanced challenge.',
@@ -52,12 +46,12 @@ const COLOR_HINTS = {
 };
 
 const END_REASON_LABELS = {
-  'insufficient-cows': 'Opponent reduced below 3 cows',
-  'no-legal-moves': 'Opponent has no legal moves',
-  'threefold-repetition': 'Threefold repetition',
-  'flying-draw': '10 moves without capture while flying',
-  'no-capture-limit': '50 moves without capture',
-  'board-full': 'Board full with no captures',
+  'insufficient-cows': 'Opponent reduced below 3 cows.',
+  'no-legal-moves': 'Opponent has no legal moves.',
+  'threefold-repetition': 'Threefold position repetition.',
+  'flying-draw': '10 moves without capture while flying.',
+  'no-capture-limit': '50 moves without capture.',
+  'board-full': 'Board filled with no captures.',
 };
 
 function nodeCoords(nodeId) {
@@ -165,13 +159,15 @@ function buildCowVisual(owner, cx, cy, { filterId = 'piece-shadow', showLastPip 
 
 class MorabarabaApp {
   constructor() {
-    // Game mode configuration
-    this.mode = '2p'; // '2p' | 'ai'
+    // Game mode configuration (defaults shown in initial Setup modal)
+    this.mode = 'ai'; // '2p' | 'ai'
     this.aiDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
     this.colorPreference = 'light'; // 'light' | 'dark' | 'random'
     this.humanColor = 'light';
     this.aiColor = 'dark';
-    this.assignedNotice = null; // Clear banner note on first turn after Random color pick
+    this.hasStartedGame = false;
+    this.assignedSideLabel = null; // Brief pill when Random assigns a side
+    this.gameOverDismissed = false;
 
     // Draft selections inside Setup Modal
     this.draftMode = this.mode;
@@ -183,7 +179,7 @@ class MorabarabaApp {
     this.undoSnapshot = null;
     this.selectedNode = null;
     this.newlyPlacedNode = null;
-    this.hiddenNode = null; // Temporarily hidden seated piece while dragging or animating
+    this.hiddenNode = null;
 
     // Async timers / animation handles
     this.aiTimerId = null;
@@ -195,9 +191,7 @@ class MorabarabaApp {
     this.drag = null;
 
     // DOM references
-    this.elBtnMode = document.getElementById('btn-mode');
-    this.elModeChipText = document.getElementById('mode-chip-text');
-    this.elPhaseValue = document.getElementById('phase-value');
+    this.elBtnSettings = document.getElementById('btn-settings');
     this.elCardLight = document.getElementById('player-card-light');
     this.elCardDark = document.getElementById('player-card-dark');
     this.elRoleLight = document.getElementById('role-light');
@@ -209,26 +203,37 @@ class MorabarabaApp {
     this.elBoardLight = document.getElementById('board-light');
     this.elBoardDark = document.getElementById('board-dark');
 
-    this.elStatusBanner = document.getElementById('status-banner');
+    // Slim toolbar above the board
     this.elCapturePill = document.getElementById('capture-pill');
-    this.elStatusText = document.getElementById('status-text');
-    this.elBtnPlayAgain = document.getElementById('btn-play-again');
-
-    this.elBtnUndo = document.getElementById('btn-undo');
+    this.elSidePill = document.getElementById('side-pill');
     this.elBtnSound = document.getElementById('btn-sound');
     this.elIconSoundOn = document.getElementById('icon-sound-on');
     this.elIconSoundOff = document.getElementById('icon-sound-off');
-    this.elLabelSound = document.getElementById('label-sound');
+
+    // Bottom bar controls (Undo & Reset)
+    this.elBtnUndo = document.getElementById('btn-undo');
     this.elBtnReset = document.getElementById('btn-reset');
 
     // Setup modal DOM
     this.elSetupModal = document.getElementById('setup-modal');
+    this.elSetupTitle = document.getElementById('setup-modal-title');
+    this.elSetupSubtitle = document.getElementById('setup-modal-subtitle');
     this.elSetupAiOptions = document.getElementById('setup-ai-options');
     this.elSetupDiffHint = document.getElementById('setup-diff-hint');
     this.elSetupColorHint = document.getElementById('setup-color-hint');
+    this.elSetupActions = document.getElementById('setup-modal-actions');
     this.elBtnSetupClose = document.getElementById('btn-setup-close');
     this.elBtnSetupCancel = document.getElementById('btn-setup-cancel');
     this.elBtnSetupStart = document.getElementById('btn-setup-start');
+
+    // Game Over overlay DOM
+    this.elGameOverModal = document.getElementById('gameover-modal');
+    this.elGameOverEyebrow = document.getElementById('gameover-eyebrow');
+    this.elGameOverTitle = document.getElementById('gameover-title');
+    this.elGameOverReason = document.getElementById('gameover-reason');
+    this.elBtnGameOverClose = document.getElementById('btn-gameover-close');
+    this.elBtnGameOverSetup = document.getElementById('btn-gameover-setup');
+    this.elBtnPlayAgain = document.getElementById('btn-play-again');
 
     // SVG layer references
     this.boardSvg = document.getElementById('board-svg');
@@ -244,12 +249,17 @@ class MorabarabaApp {
     this._bindBoardPointers();
     this._bindControls();
     this._bindSetupModal();
+    this._bindGameOverModal();
     this._syncSoundButton();
     this.render();
+
+    // Immediately show Game Setup on launch; do NOT start AI until Start Game is tapped
+    this._openSetupModal({ isLaunch: true });
   }
 
   _isAiTurn(state = this.state) {
     return (
+      this.hasStartedGame &&
       this.mode === 'ai' &&
       state.status === 'playing' &&
       state.currentPlayer === this.aiColor
@@ -257,7 +267,7 @@ class MorabarabaApp {
   }
 
   _isInputLocked() {
-    return this.isAnimating || this.isAiThinking || this._isAiTurn();
+    return !this.hasStartedGame || this.isAnimating || this.isAiThinking || this._isAiTurn();
   }
 
   _cancelPendingWork() {
@@ -366,7 +376,6 @@ class MorabarabaApp {
     let bestDist = SNAP_RADIUS_SVG;
     for (const nodeId of legalDestinations) {
       const { cx, cy } = nodeCoords(nodeId);
-      // Measure closeness from both the lifted piece and the direct finger position
       const dist = Math.min(
         Math.hypot(liftedX - cx, liftedY - cy),
         Math.hypot(rawX - cx, rawY - cy)
@@ -390,13 +399,18 @@ class MorabarabaApp {
       if (nodeId === null) return;
 
       const phase = getPlayerPhase(this.state, this.state.currentPlayer);
-      const canDragPhase = this.state.pendingCaptures === 0 && (phase === 'moving' || phase === 'flying');
+      const canDragPhase =
+        this.state.pendingCaptures === 0 && (phase === 'moving' || phase === 'flying');
       const legalMoves = getLegalMoves(this.state);
       const legalDestsFromNode = canDragPhase
         ? legalMoves.filter((m) => m.from === nodeId).map((m) => m.to)
         : [];
 
-      if (canDragPhase && this.state.board[nodeId] === this.state.currentPlayer && legalDestsFromNode.length > 0) {
+      if (
+        canDragPhase &&
+        this.state.board[nodeId] === this.state.currentPlayer &&
+        legalDestsFromNode.length > 0
+      ) {
         this.drag = {
           pointerId: e.pointerId,
           pointerType: e.pointerType,
@@ -420,7 +434,6 @@ class MorabarabaApp {
         return;
       }
 
-      // Non-draggable tap (Placing, Capture, selecting destination, or deselecting)
       e.preventDefault();
       this.handleNodeTap(nodeId);
     });
@@ -487,7 +500,6 @@ class MorabarabaApp {
         }
       }
 
-      // Dropped outside legal nodes -> smoothly glide back to origin
       sound.playReturn();
       const origin = nodeCoords(drag.originNode);
       this._animateDragElement(
@@ -520,7 +532,6 @@ class MorabarabaApp {
     this.boardSvg.classList.add('is-dragging');
     sound.playSelect();
 
-    // Build lifted cow element on top drag layer (centered at 0,0 for clean translate/scale)
     const g = createSvgEl('g', { class: 'drag-cow' });
     g.appendChild(buildCowVisual(drag.owner, 0, 0, { filterId: 'drag-shadow' }));
     this.layerDrag.replaceChildren(g);
@@ -566,14 +577,16 @@ class MorabarabaApp {
 
     const step = (now) => {
       const t = Math.min(1, (now - startTime) / durationMs);
-      // Ease-out cubic
       const eased = 1 - Math.pow(1 - t, 3);
       const x = fromX + (toX - fromX) * eased;
       const y = fromY + (toY - fromY) * eased;
       const sc = fromScale + (toScale - fromScale) * eased;
 
       if (el) {
-        el.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${sc.toFixed(3)})`);
+        el.setAttribute(
+          'transform',
+          `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${sc.toFixed(3)})`
+        );
       }
 
       if (t < 1) {
@@ -588,10 +601,6 @@ class MorabarabaApp {
     this.animFrameId = window.requestAnimationFrame(step);
   }
 
-  /**
-   * Smoothly glides a cow from `move.from` to `move.to` for tap moves and AI moves,
-   * then commits the move and triggers the landing sound right as it touches down.
-   */
   _animateAndCommitMove(move) {
     if (move.type !== 'move' && move.type !== 'fly') {
       this._commitMove(move);
@@ -625,7 +634,10 @@ class MorabarabaApp {
       const x = from.cx + (to.cx - from.cx) * eased;
       const y = from.cy + (to.cy - from.cy) * eased - arcLift;
 
-      g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
+      g.setAttribute(
+        'transform',
+        `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(3)})`
+      );
 
       if (t < 1) {
         this.animFrameId = window.requestAnimationFrame(step);
@@ -650,36 +662,34 @@ class MorabarabaApp {
       sound.unlock();
       this.startNewGame();
     });
-    this.elBtnPlayAgain.addEventListener('click', () => {
-      sound.unlock();
-      this.startNewGame();
-    });
     this.elBtnSound.addEventListener('click', () => {
       sound.toggleMute();
       this._syncSoundButton();
     });
-    this.elBtnMode.addEventListener('click', () => {
+    this.elBtnSettings.addEventListener('click', () => {
       sound.unlock();
-      this._openSetupModal();
+      this._openSetupModal({ isLaunch: !this.hasStartedGame });
     });
   }
 
   _bindSetupModal() {
-    const close = () => {
+    const closeIfAllowed = () => {
+      if (!this.hasStartedGame) return;
       this.elSetupModal.hidden = true;
     };
 
-    this.elBtnSetupClose.addEventListener('click', close);
-    this.elBtnSetupCancel.addEventListener('click', close);
+    this.elBtnSetupClose.addEventListener('click', closeIfAllowed);
+    this.elBtnSetupCancel.addEventListener('click', closeIfAllowed);
     this.elSetupModal.addEventListener('click', (e) => {
-      if (e.target === this.elSetupModal) close();
+      if (e.target === this.elSetupModal) closeIfAllowed();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !this.elSetupModal.hidden) close();
+      if (e.key === 'Escape' && !this.elSetupModal.hidden) closeIfAllowed();
     });
 
     this.elSetupModal.querySelectorAll('[data-setup-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        sound.unlock();
         this.draftMode = btn.getAttribute('data-setup-mode');
         sound.playSelect();
         this._syncSetupModal();
@@ -688,6 +698,7 @@ class MorabarabaApp {
 
     this.elSetupModal.querySelectorAll('[data-setup-diff]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        sound.unlock();
         this.draftDifficulty = btn.getAttribute('data-setup-diff');
         sound.playSelect();
         this._syncSetupModal();
@@ -696,6 +707,7 @@ class MorabarabaApp {
 
     this.elSetupModal.querySelectorAll('[data-setup-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        sound.unlock();
         this.draftColorPref = btn.getAttribute('data-setup-color');
         sound.playSelect();
         this._syncSetupModal();
@@ -703,18 +715,51 @@ class MorabarabaApp {
     });
 
     this.elBtnSetupStart.addEventListener('click', () => {
+      sound.unlock();
       this.mode = this.draftMode;
       this.aiDifficulty = this.draftDifficulty;
       this.colorPreference = this.draftColorPref;
-      close();
+      this.hasStartedGame = true;
+      this.elSetupModal.hidden = true;
       this.startNewGame();
     });
   }
 
-  _openSetupModal() {
+  _bindGameOverModal() {
+    this.elBtnGameOverClose.addEventListener('click', () => {
+      this.gameOverDismissed = true;
+      this.elGameOverModal.hidden = true;
+    });
+    this.elGameOverModal.addEventListener('click', (e) => {
+      if (e.target === this.elGameOverModal) {
+        this.gameOverDismissed = true;
+        this.elGameOverModal.hidden = true;
+      }
+    });
+    this.elBtnPlayAgain.addEventListener('click', () => {
+      sound.unlock();
+      this.startNewGame();
+    });
+    this.elBtnGameOverSetup.addEventListener('click', () => {
+      sound.unlock();
+      this.elGameOverModal.hidden = true;
+      this._openSetupModal({ isLaunch: false });
+    });
+  }
+
+  _openSetupModal({ isLaunch = false } = {}) {
     this.draftMode = this.mode;
     this.draftDifficulty = this.aiDifficulty;
     this.draftColorPref = this.colorPreference;
+
+    this.elSetupTitle.textContent = isLaunch ? 'Morabaraba' : 'Game Setup';
+    this.elSetupSubtitle.textContent = isLaunch
+      ? 'Choose your mode and start playing'
+      : 'Change mode, AI difficulty, or color';
+    this.elBtnSetupClose.hidden = isLaunch;
+    this.elBtnSetupCancel.hidden = isLaunch;
+    this.elSetupActions.classList.toggle('is-single', isLaunch);
+
     this._syncSetupModal();
     this.elSetupModal.hidden = false;
   }
@@ -738,30 +783,29 @@ class MorabarabaApp {
   _syncSoundButton() {
     const muted = sound.isMuted();
     this.elBtnSound.setAttribute('aria-pressed', String(!muted));
+    this.elBtnSound.setAttribute('aria-label', muted ? 'Sound muted, tap to unmute' : 'Sound on, tap to mute');
     this.elIconSoundOn.hidden = muted;
     this.elIconSoundOff.hidden = !muted;
-    this.elLabelSound.textContent = muted ? 'Muted' : 'Sound';
   }
 
   startNewGame() {
     this._cancelPendingWork();
+    this.hasStartedGame = true;
+    this.gameOverDismissed = false;
+    this.elGameOverModal.hidden = true;
 
     if (this.mode === 'ai') {
       if (this.colorPreference === 'random') {
         this.humanColor = Math.random() < 0.5 ? 'light' : 'dark';
         this.aiColor = getOpponent(this.humanColor);
-        this.assignedNotice =
-          this.humanColor === 'light'
-            ? 'Random side: You are Light — tap any point to start'
-            : 'Random side: You are Dark — AI (Light) moves first…';
+        this.assignedSideLabel = `You: ${PLAYER_LABELS[this.humanColor]}`;
       } else {
         this.humanColor = this.colorPreference;
         this.aiColor = getOpponent(this.humanColor);
-        this.assignedNotice =
-          this.humanColor === 'dark' ? 'You are Dark — AI (Light) moves first…' : null;
+        this.assignedSideLabel = null;
       }
     } else {
-      this.assignedNotice = null;
+      this.assignedSideLabel = null;
     }
 
     this.state = createInitialState();
@@ -780,7 +824,9 @@ class MorabarabaApp {
     this.undoSnapshot = null;
     this.selectedNode = null;
     this.newlyPlacedNode = null;
-    this.assignedNotice = null;
+    this.assignedSideLabel = null;
+    this.gameOverDismissed = false;
+    this.elGameOverModal.hidden = true;
     sound.playUndo();
     this.render();
   }
@@ -790,21 +836,17 @@ class MorabarabaApp {
     const actor = prev.currentPlayer;
     const isHumanActor = this.mode === '2p' || actor === this.humanColor;
 
-    // Save Undo snapshot before a human action (in vs AI mode, AI replies do NOT overwrite it
-    // so Undo always rewinds cleanly back to the human's last turn).
     if (isHumanActor) {
       this.undoSnapshot = prev;
+      this.assignedSideLabel = null;
     }
 
     const next = applyMove(prev, move);
     this.state = next;
     this.selectedNode = null;
     this.newlyPlacedNode = !fromDrag && !fromAnimation && move.type === 'place' ? move.to : null;
-    if (isHumanActor) {
-      this.assignedNotice = null;
-    }
 
-    // Chess-style audio feedback (captures exclusively trigger playCapture)
+    // Captures exclusively trigger playCapture (with extra snap on 2nd double-capture hit)
     const isSecondCapture = move.type === 'capture' && prev.lastMove?.type === 'capture';
     if (move.type === 'capture') {
       sound.playCapture(isSecondCapture);
@@ -817,6 +859,7 @@ class MorabarabaApp {
     }
 
     if (next.status !== 'playing') {
+      this.gameOverDismissed = false;
       sound.playGameOver(next.status === 'draw');
     }
 
@@ -850,7 +893,6 @@ class MorabarabaApp {
       }
 
       this.isAiThinking = false;
-      this.assignedNotice = null;
       if (aiMove.type === 'move' || aiMove.type === 'fly') {
         this._animateAndCommitMove(aiMove);
       } else {
@@ -864,7 +906,6 @@ class MorabarabaApp {
 
     const legalMoves = getLegalMoves(this.state);
 
-    // 1. Capture sub-step (1 or 2 pending captures)
     if (this.state.pendingCaptures > 0) {
       const capMove = legalMoves.find((m) => m.type === 'capture' && m.target === nodeId);
       if (capMove) {
@@ -875,7 +916,6 @@ class MorabarabaApp {
 
     const phase = getPlayerPhase(this.state, this.state.currentPlayer);
 
-    // 2. Placing phase
     if (phase === 'placing') {
       const placeMove = legalMoves.find((m) => m.type === 'place' && m.to === nodeId);
       if (placeMove) {
@@ -884,7 +924,6 @@ class MorabarabaApp {
       return;
     }
 
-    // 3. Moving or Flying phase (tap fallback)
     if (this.selectedNode === nodeId) {
       this.selectedNode = null;
       sound.playSelect();
@@ -921,22 +960,7 @@ class MorabarabaApp {
     const current = state.currentPlayer;
     const lightPhase = getPlayerPhase(state, 'light');
     const darkPhase = getPlayerPhase(state, 'dark');
-    const activePhase = getPlayerPhase(state, current);
     const isAiMode = this.mode === 'ai';
-
-    // Mode chip
-    this.elBtnMode.classList.toggle('is-ai', isAiMode);
-    this.elModeChipText.textContent = isAiMode ? `AI · ${DIFF_SHORT[this.aiDifficulty]}` : '2P';
-
-    // Phase indicator
-    this.elPhaseValue.textContent =
-      state.status === 'playing'
-        ? state.pendingCaptures > 0
-          ? 'Capture'
-          : PHASE_LABELS[activePhase]
-        : state.status === 'draw'
-          ? 'Draw'
-          : 'Finished';
 
     // Role badges (You / AI) in vs AI mode
     this.elRoleLight.hidden = !isAiMode;
@@ -963,69 +987,39 @@ class MorabarabaApp {
     this.elCardLight.classList.toggle('is-winner', state.status === 'won' && state.winner === 'light');
     this.elCardDark.classList.toggle('is-winner', state.status === 'won' && state.winner === 'dark');
 
-    // Status & Capture Banner
-    this.elStatusBanner.classList.remove('is-capture', 'is-gameover');
-    this.elCapturePill.hidden = true;
-    this.elBtnPlayAgain.hidden = true;
-
-    const actorLabel = isAiMode
-      ? current === this.humanColor
-        ? `You (${PLAYER_LABELS[current]})`
-        : `AI (${PLAYER_LABELS[current]})`
-      : PLAYER_LABELS[current];
-
-    if (state.status === 'won') {
-      this.elStatusBanner.classList.add('is-gameover');
-      const reason = END_REASON_LABELS[state.endReason] || 'Victory';
-      const winnerLabel = isAiMode
-        ? state.winner === this.humanColor
-          ? 'You win!'
-          : 'AI wins!'
-        : `${PLAYER_LABELS[state.winner]} wins!`;
-      this.elStatusText.textContent = `${winnerLabel} ${reason}.`;
-      this.elBtnPlayAgain.hidden = false;
-    } else if (state.status === 'draw') {
-      this.elStatusBanner.classList.add('is-gameover');
-      const reason = END_REASON_LABELS[state.endReason] || 'Game drawn';
-      this.elStatusText.textContent = `Draw — ${reason}.`;
-      this.elBtnPlayAgain.hidden = false;
-    } else if (state.pendingCaptures > 0) {
-      this.elStatusBanner.classList.add('is-capture');
+    // Temporary Capture pill above the board (left side, opposite the Sound icon)
+    if (state.status === 'playing' && state.pendingCaptures > 0) {
       this.elCapturePill.hidden = false;
-      this.elCapturePill.textContent =
-        state.pendingCaptures === 2 ? '2 Captures' : '1 Capture';
-
-      if (this._isAiTurn()) {
-        this.elStatusText.textContent =
-          state.pendingCaptures === 2
-            ? `Double Mill! ${actorLabel} capturing 2 cows…`
-            : `${actorLabel} capturing a cow…`;
-      } else {
-        const oppLabel = PLAYER_LABELS[getOpponent(current)];
-        if (state.pendingCaptures === 2) {
-          this.elStatusText.textContent = `Double Mill! Capture 2 ${oppLabel} cows`;
-        } else if (state.formedMills.length >= 2) {
-          this.elStatusText.textContent = `1 capture remaining — tap a highlighted ${oppLabel} cow`;
-        } else {
-          this.elStatusText.textContent = `Mill formed! Tap a highlighted ${oppLabel} cow`;
-        }
-      }
-    } else if (this.assignedNotice) {
-      this.elStatusText.textContent = this.assignedNotice;
-    } else if (this._isAiTurn()) {
-      this.elStatusText.textContent = `${actorLabel} is thinking…`;
-    } else if (activePhase === 'placing') {
-      this.elStatusText.textContent = `${actorLabel} to place — tap any open point`;
-    } else if (activePhase === 'flying') {
-      this.elStatusText.textContent =
-        this.selectedNode !== null
-          ? `${actorLabel} flying — tap or drop on any open point`
-          : `${actorLabel} can fly — drag or tap any cow`;
+      this.elCapturePill.textContent = `Capture ${state.pendingCaptures}`;
+      this.elSidePill.hidden = true;
     } else {
-      this.elStatusText.textContent =
-        this.selectedNode !== null
-          ? `${actorLabel} moving — tap or drop on a highlighted point`
-          : `${actorLabel} to move — drag or tap one of your cows`;
+      this.elCapturePill.hidden = true;
+      if (state.status === 'playing' && this.hasStartedGame && this.assignedSideLabel) {
+        this.elSidePill.hidden = false;
+        this.elSidePill.textContent = this.assignedSideLabel;
+      } else {
+        this.elSidePill.hidden = true;
+      }
+    }
+
+    // Game Over Overlay
+    if (state.status !== 'playing' && !this.gameOverDismissed) {
+      const reason = END_REASON_LABELS[state.endReason] || 'Match complete.';
+      if (state.status === 'won') {
+        this.elGameOverEyebrow.textContent = 'Victory';
+        this.elGameOverTitle.textContent = isAiMode
+          ? state.winner === this.humanColor
+            ? 'You Win!'
+            : 'AI Wins!'
+          : `${PLAYER_LABELS[state.winner]} Wins!`;
+      } else {
+        this.elGameOverEyebrow.textContent = 'Match Drawn';
+        this.elGameOverTitle.textContent = 'Draw';
+      }
+      this.elGameOverReason.textContent = reason;
+      this.elGameOverModal.hidden = false;
+    } else if (state.status === 'playing') {
+      this.elGameOverModal.hidden = true;
     }
 
     // Undo button state
@@ -1037,13 +1031,16 @@ class MorabarabaApp {
     const legalMoves = getLegalMoves(state);
     const current = state.currentPlayer;
     const phase = getPlayerPhase(state, current);
-    const humanCanAct = state.status === 'playing' && !this._isAiTurn() && !this.isAnimating;
+    const humanCanAct =
+      this.hasStartedGame &&
+      state.status === 'playing' &&
+      !this._isAiTurn() &&
+      !this.isAnimating;
 
     this.layerMills.replaceChildren();
     this.layerTargets.replaceChildren();
     this.layerPieces.replaceChildren();
 
-    // 1. Highlight newly formed mill line(s)
     if (state.formedMills.length > 0 && state.pendingCaptures > 0) {
       for (const mill of state.formedMills) {
         const start = nodeCoords(mill[0]);
@@ -1061,7 +1058,6 @@ class MorabarabaApp {
       }
     }
 
-    // 2. Origin ghost ring while dragging a piece
     if (this.drag && this.drag.active) {
       const origin = nodeCoords(this.drag.originNode);
       this.layerTargets.appendChild(
@@ -1074,7 +1070,6 @@ class MorabarabaApp {
       );
     }
 
-    // 3. Highlight legal targets / capturable targets (only when human can act)
     const destinationSet = new Set();
     const selectableSet = new Set();
     const capturableSet = new Set();
@@ -1154,7 +1149,6 @@ class MorabarabaApp {
       }
     }
 
-    // 4. Render seated cows
     const lastTargetNode =
       state.lastMove && state.lastMove.type !== 'capture' ? state.lastMove.to : null;
     const opponent = getOpponent(current);
@@ -1241,7 +1235,6 @@ class MorabarabaApp {
       this.layerPieces.appendChild(g);
     }
 
-    // 5. Update hit-target cursors and aria-labels
     const hitCircles = this.layerHits.children;
     for (let i = 0; i < hitCircles.length; i += 1) {
       const hit = hitCircles[i];

@@ -4,7 +4,7 @@
  * resolving cache-busted URLs (?v=...) offline via { ignoreSearch: true }.
  */
 
-const CACHE_NAME = 'morabaraba-offline-v4';
+const CACHE_NAME = 'morabaraba-offline-v5';
 
 const PRECACHE_ASSETS = [
   './',
@@ -27,7 +27,16 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_ASSETS.map((url) =>
+            fetch(new Request(url, { cache: 'reload' })).then((res) => {
+              if (res && res.ok) return cache.put(url, res);
+              return cache.add(url);
+            })
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });

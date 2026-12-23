@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -31,17 +31,12 @@
         <h1 class="brand-title">Morabaraba</h1>
         <span class="brand-sub">Umlabalaba</span>
       </div>
-      <div class="header-chips">
-        <button type="button" class="mode-chip" id="btn-mode" aria-label="Game mode and AI setup">
-          <span class="mode-chip-text" id="mode-chip-text">2P</span>
-          <svg class="chip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        <div class="phase-chip" id="phase-indicator" aria-live="polite">
-          <span class="phase-value" id="phase-value">Placing</span>
-        </div>
-      </div>
+      <button type="button" class="icon-btn" id="btn-settings" aria-label="Game setup">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
     </header>
 
     <section class="players-strip" aria-label="Players status">
@@ -90,15 +85,25 @@
       </article>
     </section>
 
-    <section class="status-banner" id="status-banner" role="status" aria-live="polite">
-      <div class="status-main">
-        <span class="capture-pill" id="capture-pill" hidden>2 captures</span>
-        <span class="status-text" id="status-text">Light to play — tap any point to place a cow</span>
+    <div class="board-toolbar">
+      <div class="toolbar-left" role="status" aria-live="polite">
+        <span class="capture-pill" id="capture-pill" hidden>Capture 1</span>
+        <span class="side-pill" id="side-pill" hidden>You are Light</span>
       </div>
-      <button type="button" class="banner-action" id="btn-play-again" hidden>
-        Play Again
+
+      <button type="button" class="icon-btn icon-btn-sound" id="btn-sound" aria-pressed="true" aria-label="Toggle sound">
+        <svg class="icon-svg" id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="icon-svg" id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
       </button>
-    </section>
+    </div>
 
     <main class="board-stage" aria-label="Morabaraba game board">
       <div class="board-frame">
@@ -205,20 +210,6 @@
         <span class="ctrl-label">Undo</span>
       </button>
 
-      <button type="button" class="ctrl-btn" id="btn-sound" aria-pressed="true" aria-label="Toggle sound">
-        <svg class="ctrl-icon" id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <svg class="ctrl-icon" id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <line x1="22" y1="9" x2="16" y2="15" />
-          <line x1="16" y1="9" x2="22" y2="15" />
-        </svg>
-        <span class="ctrl-label" id="label-sound">Sound</span>
-      </button>
-
       <button type="button" class="ctrl-btn ctrl-btn-reset" id="btn-reset" aria-label="Reset game">
         <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -229,12 +220,15 @@
     </footer>
   </div>
 
-  <!-- Compact New Game / Mode Setup Modal -->
-  <div class="modal-backdrop" id="setup-modal" hidden role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+  <!-- Game Setup Modal (shown on launch & via top-right Settings gear) -->
+  <div class="modal-backdrop" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="modal-title" id="setup-modal-title">Game Setup</h2>
-        <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup">
+        <div class="modal-heading">
+          <h2 class="modal-title" id="setup-modal-title">Morabaraba</h2>
+          <p class="modal-subtitle" id="setup-modal-subtitle">Choose how you want to play</p>
+        </div>
+        <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -245,12 +239,12 @@
       <div class="setup-group">
         <span class="setup-label">Mode</span>
         <div class="seg-control seg-2" role="radiogroup" aria-label="Game mode">
-          <button type="button" class="seg-btn" data-setup-mode="2p" aria-checked="true">2 Players</button>
-          <button type="button" class="seg-btn" data-setup-mode="ai" aria-checked="false">vs AI</button>
+          <button type="button" class="seg-btn" data-setup-mode="2p" aria-checked="false">2 Players</button>
+          <button type="button" class="seg-btn" data-setup-mode="ai" aria-checked="true">vs AI</button>
         </div>
       </div>
 
-      <div class="setup-ai-options" id="setup-ai-options" hidden>
+      <div class="setup-ai-options" id="setup-ai-options">
         <div class="setup-group">
           <span class="setup-label">AI Difficulty</span>
           <div class="seg-control seg-3" role="radiogroup" aria-label="AI difficulty">
@@ -258,7 +252,7 @@
             <button type="button" class="seg-btn" data-setup-diff="medium" aria-checked="true">Medium</button>
             <button type="button" class="seg-btn" data-setup-diff="hard" aria-checked="false">Hard</button>
           </div>
-          <p class="setup-hint" id="setup-diff-hint">Tactical alpha-beta search (balanced challenge).</p>
+          <p class="setup-hint" id="setup-diff-hint">Tactical alpha-beta search (depth 2–3) — balanced challenge.</p>
         </div>
 
         <div class="setup-group">
@@ -268,17 +262,40 @@
             <button type="button" class="seg-btn" data-setup-color="random" aria-checked="false">Random</button>
             <button type="button" class="seg-btn" data-setup-color="dark" aria-checked="false">Dark</button>
           </div>
-          <p class="setup-hint" id="setup-color-hint">Light moves first; Dark moves second.</p>
+          <p class="setup-hint" id="setup-color-hint">You play Light and place the first cow.</p>
         </div>
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-btn-secondary" id="btn-setup-cancel">Cancel</button>
+      <div class="modal-actions" id="setup-modal-actions">
+        <button type="button" class="modal-btn modal-btn-secondary" id="btn-setup-cancel" hidden>Cancel</button>
         <button type="button" class="modal-btn modal-btn-primary" id="btn-setup-start">Start Game</button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=4"></script>
+  <!-- Game Over Overlay -->
+  <div class="modal-backdrop" id="gameover-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-card modal-card-gameover">
+      <div class="modal-header">
+        <span class="gameover-eyebrow" id="gameover-eyebrow">Game Over</span>
+        <button type="button" class="modal-close" id="btn-gameover-close" aria-label="View board">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="gameover-body">
+        <h2 class="gameover-title" id="gameover-title">Light Wins!</h2>
+        <p class="gameover-reason" id="gameover-reason">Opponent reduced below 3 cows.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-secondary" id="btn-gameover-setup">Setup</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="btn-play-again">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
