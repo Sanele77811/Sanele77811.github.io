@@ -17,10 +17,62 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const BOARD_PADDING = 66;
 const GRID_STEP = (600 - BOARD_PADDING * 2) / 6; // 78 SVG units per logical grid step
 const HIT_RADIUS = 34; // Generous non-overlapping tap target (< 39 half-step)
-const COW_RADIUS = 22.5;
+const COW_RADIUS = 23;
 const DRAG_THRESHOLD_PX = 6;
 const SNAP_RADIUS_SVG = 54;
 const AI_STEP_DELAY_MS = 400;
+const STORAGE_THEME_KEY = 'morabaraba_theme';
+
+const THEMES = Object.freeze({
+  ebony: Object.freeze({
+    metaColor: '#0f1116',
+    boardStops: ['#2e2923', '#1f1b17', '#13110f'],
+    socketStops: ['#383026', '#15120f', '#080706'],
+    lightStops: ['#fffef9', '#f5e9d3', '#d9c195', '#ae8f60'],
+    darkStops: ['#5c606e', '#262933', '#13151c', '#08090d'],
+    lightRim: '#e2ba64',
+    lightRimOuter: '#5d4420',
+    lightGroove: 'rgba(138, 102, 50, 0.34)',
+    lightEmblem: '#8a6633',
+    darkRim: '#e45b4f',
+    darkRimOuter: '#3d100d',
+    darkGroove: 'rgba(245, 146, 136, 0.36)',
+    darkEmblem: '#f1887d',
+    sparkColors: ['#ffd66b', '#ff8c5a', '#fff4d2', '#e45b4f'],
+  }),
+  savanna: Object.freeze({
+    metaColor: '#18110c',
+    boardStops: ['#d3a46d', '#b9834b', '#966232'],
+    socketStops: ['#6d4827', '#352010', '#1d1007'],
+    lightStops: ['#fffef8', '#f3e4cc', '#d6bc93', '#ad8f65'],
+    darkStops: ['#565f6d', '#222730', '#11141a', '#080a0d'],
+    lightRim: '#7a5635',
+    lightRimOuter: '#3c2614',
+    lightGroove: 'rgba(116, 82, 50, 0.32)',
+    lightEmblem: '#7c5837',
+    darkRim: '#dce5ef',
+    darkRimOuter: '#141920',
+    darkGroove: 'rgba(220, 230, 242, 0.34)',
+    darkEmblem: '#cdd8e6',
+    sparkColors: ['#ffd46b', '#f29f4b', '#fff2cc', '#e35d49'],
+  }),
+  emerald: Object.freeze({
+    metaColor: '#0c1d18',
+    boardStops: ['#1f5a47', '#154133', '#0c2920'],
+    socketStops: ['#2b6652', '#0d2b21', '#061711'],
+    lightStops: ['#fffef9', '#f2e8d4', '#d4c19a', '#ab9264'],
+    darkStops: ['#505c66', '#1c242b', '#0f1419', '#070a0c'],
+    lightRim: '#cfa74e',
+    lightRimOuter: '#4c3812',
+    lightGroove: 'rgba(138, 108, 46, 0.34)',
+    lightEmblem: '#8c6d2c',
+    darkRim: '#dce5ed',
+    darkRimOuter: '#0e151a',
+    darkGroove: 'rgba(220, 232, 240, 0.34)',
+    darkEmblem: '#d4e0ea',
+    sparkColors: ['#f7d574', '#69ebb4', '#fff5d6', '#e86852'],
+  }),
+});
 
 const PHASE_LABELS = {
   placing: 'Placing',
@@ -71,94 +123,316 @@ function createSvgEl(tag, attrs = {}) {
 }
 
 /**
- * Builds the SVG cow disc group centered at (cx, cy).
- * Used both for seated pieces and lifted/animated pieces.
+ * Builds a weighted 3D-style Morabaraba cow token with layered dome highlights,
+ * crisp metallic rim, directional shadow, and an etched minimal cow-horn emblem.
  */
-function buildCowVisual(owner, cx, cy, { filterId = 'piece-shadow', showLastPip = false } = {}) {
+function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' } = {}) {
   const frag = document.createDocumentFragment();
+  const isLight = owner === 'light';
+  const rimColor = isLight ? themeConfig.lightRim : themeConfig.darkRim;
+  const rimOuter = isLight ? themeConfig.lightRimOuter : themeConfig.darkRimOuter;
+  const grooveColor = isLight ? themeConfig.lightGroove : themeConfig.darkGroove;
+  const emblemColor = isLight ? themeConfig.lightEmblem : themeConfig.darkEmblem;
 
-  if (owner === 'light') {
-    frag.appendChild(
-      createSvgEl('circle', {
-        cx,
-        cy,
-        r: COW_RADIUS,
-        fill: 'url(#cow-light-grad)',
-        stroke: '#705236',
-        'stroke-width': 2.2,
-        filter: `url(#${filterId})`,
-      })
-    );
-    frag.appendChild(
-      createSvgEl('circle', {
-        cx,
-        cy,
-        r: 14.5,
-        fill: 'none',
-        stroke: 'rgba(112, 82, 54, 0.28)',
-        'stroke-width': 1.5,
-      })
-    );
-  } else {
-    // Obsidian Dark cow with crisp silver-slate rim highlight
-    frag.appendChild(
-      createSvgEl('circle', {
-        cx,
-        cy,
-        r: COW_RADIUS,
-        fill: 'url(#cow-dark-grad)',
-        stroke: '#dce3ec',
-        'stroke-width': 2.5,
-        filter: `url(#${filterId})`,
-      })
-    );
-    frag.appendChild(
-      createSvgEl('circle', {
-        cx,
-        cy,
-        r: COW_RADIUS - 2.4,
-        fill: 'none',
-        stroke: '#0a0d11',
-        'stroke-width': 1.2,
-      })
-    );
-    frag.appendChild(
-      createSvgEl('circle', {
-        cx,
-        cy,
-        r: 14.2,
-        fill: 'none',
-        stroke: 'rgba(218, 228, 240, 0.34)',
-        'stroke-width': 1.4,
-      })
-    );
-    frag.appendChild(
-      createSvgEl('path', {
-        d: `M ${cx - 11} ${cy - 7} A 13 13 0 0 1 ${cx + 5} ${cy - 12}`,
-        fill: 'none',
-        stroke: 'rgba(255, 255, 255, 0.38)',
-        'stroke-width': 2,
-        'stroke-linecap': 'round',
-      })
-    );
-  }
+  // 1. Metallic bezel base with directional shadow
+  frag.appendChild(
+    createSvgEl('circle', {
+      cx,
+      cy,
+      r: COW_RADIUS,
+      fill: rimColor,
+      stroke: rimOuter,
+      'stroke-width': 1.15,
+      filter: `url(#${filterId})`,
+    })
+  );
 
-  if (showLastPip) {
-    frag.appendChild(
-      createSvgEl('circle', {
-        cx,
-        cy,
-        r: 4,
-        class: owner === 'light' ? 'cow-last-pip-light' : 'cow-last-pip-dark',
-      })
-    );
-  }
+  // 2. Weighted 3D domed center disc
+  frag.appendChild(
+    createSvgEl('circle', {
+      cx,
+      cy,
+      r: COW_RADIUS - 2.6,
+      fill: isLight ? 'url(#cow-light-grad)' : 'url(#cow-dark-grad)',
+      stroke: isLight ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.16)',
+      'stroke-width': 0.9,
+    })
+  );
+
+  // 3. Turned inner lathe ring
+  frag.appendChild(
+    createSvgEl('circle', {
+      cx,
+      cy,
+      r: 15.2,
+      fill: 'none',
+      stroke: grooveColor,
+      'stroke-width': 1.35,
+    })
+  );
+
+  // 4. Top-left curved specular rim sheen
+  frag.appendChild(
+    createSvgEl('path', {
+      d: `M ${cx - 12.2} ${cy - 7.5} A 14.5 14.5 0 0 1 ${cx + 6.2} ${cy - 13.0}`,
+      fill: 'none',
+      stroke: isLight ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.34)',
+      'stroke-width': 1.9,
+      'stroke-linecap': 'round',
+    })
+  );
+
+  // 5. Minimal geometric Nguni cow-horn & diamond emblem etched in center
+  frag.appendChild(
+    createSvgEl('path', {
+      d: `M ${cx - 6.8} ${cy - 4.2} C ${cx - 5.2} ${cy + 1.8}, ${cx + 5.2} ${cy + 1.8}, ${cx + 6.8} ${cy - 4.2}`,
+      fill: 'none',
+      stroke: emblemColor,
+      'stroke-width': 1.75,
+      'stroke-linecap': 'round',
+      opacity: isLight ? 0.85 : 0.92,
+    })
+  );
+  frag.appendChild(
+    createSvgEl('path', {
+      d: `M ${cx} ${cy + 1.9} L ${cx + 2.3} ${cy + 4.4} L ${cx} ${cy + 6.9} L ${cx - 2.3} ${cy + 4.4} Z`,
+      fill: emblemColor,
+      opacity: isLight ? 0.78 : 0.88,
+    })
+  );
 
   return frag;
 }
 
+/**
+ * Lightweight 60fps Canvas particle controller for board capture/mill sparks
+ * and full-viewport victory golden confetti. Auto-sleeps when idle.
+ */
+class ParticleSystem {
+  constructor(boardCanvas, victoryCanvas) {
+    this.boardCanvas = boardCanvas;
+    this.victoryCanvas = victoryCanvas;
+    this.boardCtx = boardCanvas ? boardCanvas.getContext('2d') : null;
+    this.victoryCtx = victoryCanvas ? victoryCanvas.getContext('2d') : null;
+    this.boardParticles = [];
+    this.victoryParticles = [];
+    this.rafId = null;
+    this.lastTime = 0;
+    this.reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  _syncCanvasSize(canvas, ctx) {
+    if (!canvas || !ctx) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height };
+  }
+
+  spawnBoardBurst(svgX, svgY, colors, count = 20, power = 1) {
+    if (this.reducedMotion || !this.boardCanvas) return;
+    const dims = this._syncCanvasSize(this.boardCanvas, this.boardCtx);
+    if (!dims) return;
+
+    const px = (svgX / 600) * dims.w;
+    const py = (svgY / 600) * dims.h;
+
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const speed = (65 + Math.random() * 145) * power;
+      this.boardParticles.push({
+        x: px,
+        y: py,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 1.8 + Math.random() * 2.8,
+        life: 0,
+        maxLife: 0.28 + Math.random() * 0.22,
+        color: colors[i % colors.length],
+        glow: i % 3 === 0,
+      });
+    }
+    this._ensureRunning();
+  }
+
+  spawnMillSparkles(mill, colors) {
+    if (this.reducedMotion || !this.boardCanvas) return;
+    const dims = this._syncCanvasSize(this.boardCanvas, this.boardCtx);
+    if (!dims) return;
+
+    const p0 = nodeCoords(mill[0]);
+    const p2 = nodeCoords(mill[2]);
+    const count = 12;
+    for (let i = 0; i < count; i += 1) {
+      const t = i / (count - 1);
+      const sx = p0.cx + (p2.cx - p0.cx) * t;
+      const sy = p0.cy + (p2.cy - p0.cy) * t;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 18 + Math.random() * 44;
+      this.boardParticles.push({
+        x: (sx / 600) * dims.w,
+        y: (sy / 600) * dims.h,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 12,
+        size: 1.6 + Math.random() * 2.1,
+        life: 0,
+        maxLife: 0.34 + Math.random() * 0.22,
+        color: colors[i % colors.length],
+        glow: true,
+      });
+    }
+    this._ensureRunning();
+  }
+
+  spawnVictoryConfetti() {
+    if (this.reducedMotion || !this.victoryCanvas) return;
+    const dims = this._syncCanvasSize(this.victoryCanvas, this.victoryCtx);
+    if (!dims) return;
+
+    const palette = ['#ffd86b', '#f2b84b', '#fff5d6', '#e89b3c', '#ffefba', '#d9912b'];
+    const cx = dims.w * 0.5;
+    const cy = dims.h * 0.36;
+
+    for (let i = 0; i < 88; i += 1) {
+      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.45;
+      const speed = 130 + Math.random() * 290;
+      this.victoryParticles.push({
+        x: cx + (Math.random() - 0.5) * dims.w * 0.32,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 60,
+        w: 4.5 + Math.random() * 5,
+        h: 2.8 + Math.random() * 3.5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 9,
+        wobble: Math.random() * Math.PI * 2,
+        life: 0,
+        maxLife: 1.7 + Math.random() * 1.1,
+        color: palette[i % palette.length],
+        isEmber: i % 4 === 0,
+      });
+    }
+    this._ensureRunning();
+  }
+
+  clearAll() {
+    this.boardParticles.length = 0;
+    this.victoryParticles.length = 0;
+    if (this.boardCtx && this.boardCanvas) {
+      this.boardCtx.clearRect(0, 0, this.boardCanvas.width, this.boardCanvas.height);
+    }
+    if (this.victoryCtx && this.victoryCanvas) {
+      this.victoryCtx.clearRect(0, 0, this.victoryCanvas.width, this.victoryCanvas.height);
+    }
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  _ensureRunning() {
+    if (this.rafId !== null) return;
+    this.lastTime = performance.now();
+    this.rafId = window.requestAnimationFrame((now) => this._tick(now));
+  }
+
+  _tick(now) {
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+
+    // 1. Update & render board sparks
+    if (this.boardCtx && this.boardCanvas) {
+      const dims = this._syncCanvasSize(this.boardCanvas, this.boardCtx);
+      if (dims) {
+        this.boardCtx.clearRect(0, 0, dims.w, dims.h);
+        const drag = Math.pow(0.06, dt);
+        for (let i = this.boardParticles.length - 1; i >= 0; i -= 1) {
+          const p = this.boardParticles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            this.boardParticles.splice(i, 1);
+            continue;
+          }
+          p.vx *= drag;
+          p.vy = p.vy * drag + 65 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          const alpha = 1 - p.life / p.maxLife;
+          const r = p.size * (0.45 + alpha * 0.55);
+          this.boardCtx.globalAlpha = alpha;
+          this.boardCtx.fillStyle = p.color;
+          this.boardCtx.beginPath();
+          this.boardCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          this.boardCtx.fill();
+        }
+        this.boardCtx.globalAlpha = 1;
+      }
+    }
+
+    // 2. Update & render victory confetti / embers
+    if (this.victoryCtx && this.victoryCanvas) {
+      const dims = this._syncCanvasSize(this.victoryCanvas, this.victoryCtx);
+      if (dims) {
+        this.victoryCtx.clearRect(0, 0, dims.w, dims.h);
+        const airDrag = Math.pow(0.32, dt);
+        for (let i = this.victoryParticles.length - 1; i >= 0; i -= 1) {
+          const p = this.victoryParticles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            this.victoryParticles.splice(i, 1);
+            continue;
+          }
+          p.vx *= airDrag;
+          p.vy = p.vy * airDrag + 290 * dt;
+          p.wobble += 6 * dt;
+          p.x += (p.vx + Math.sin(p.wobble) * 24) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+
+          const remain = 1 - p.life / p.maxLife;
+          const alpha = remain < 0.3 ? remain / 0.3 : 1;
+          this.victoryCtx.save();
+          this.victoryCtx.globalAlpha = alpha * 0.94;
+          this.victoryCtx.translate(p.x, p.y);
+          this.victoryCtx.rotate(p.rot);
+          this.victoryCtx.fillStyle = p.color;
+          if (p.isEmber) {
+            this.victoryCtx.beginPath();
+            this.victoryCtx.arc(0, 0, p.h * 0.7, 0, Math.PI * 2);
+            this.victoryCtx.fill();
+          } else {
+            this.victoryCtx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+          }
+          this.victoryCtx.restore();
+        }
+        this.victoryCtx.globalAlpha = 1;
+      }
+    }
+
+    if (this.boardParticles.length > 0 || this.victoryParticles.length > 0) {
+      this.rafId = window.requestAnimationFrame((t) => this._tick(t));
+    } else {
+      this.rafId = null;
+    }
+  }
+}
+
 class MorabarabaApp {
   constructor() {
+    // Theme configuration (persisted in localStorage, Royal Ebony default)
+    this.theme = this._readSavedTheme();
+
     // Game mode configuration (defaults shown in initial Setup modal)
     this.mode = 'ai'; // '2p' | 'ai'
     this.aiDifficulty = 'medium'; // 'easy' | 'medium' | 'hard'
@@ -166,7 +440,7 @@ class MorabarabaApp {
     this.humanColor = 'light';
     this.aiColor = 'dark';
     this.hasStartedGame = false;
-    this.assignedSideLabel = null; // Brief pill when Random assigns a side
+    this.assignedSideLabel = null;
     this.gameOverDismissed = false;
 
     // Draft selections inside Setup Modal
@@ -184,6 +458,7 @@ class MorabarabaApp {
     // Async timers / animation handles
     this.aiTimerId = null;
     this.animFrameId = null;
+    this.shakeTimerId = null;
     this.isAiThinking = false;
     this.isAnimating = false;
 
@@ -191,6 +466,7 @@ class MorabarabaApp {
     this.drag = null;
 
     // DOM references
+    this.elMetaThemeColor = document.getElementById('meta-theme-color');
     this.elBtnSettings = document.getElementById('btn-settings');
     this.elCardLight = document.getElementById('player-card-light');
     this.elCardDark = document.getElementById('player-card-dark');
@@ -235,16 +511,25 @@ class MorabarabaApp {
     this.elBtnGameOverSetup = document.getElementById('btn-gameover-setup');
     this.elBtnPlayAgain = document.getElementById('btn-play-again');
 
-    // SVG layer references
+    // Board & SVG layers
+    this.elBoardFrame = document.getElementById('board-frame');
     this.boardSvg = document.getElementById('board-svg');
     this.layerLines = document.getElementById('layer-lines');
     this.layerMills = document.getElementById('layer-mills');
     this.layerPips = document.getElementById('layer-pips');
     this.layerTargets = document.getElementById('layer-targets');
     this.layerPieces = document.getElementById('layer-pieces');
+    this.layerFx = document.getElementById('layer-fx');
     this.layerHits = document.getElementById('layer-hits');
     this.layerDrag = document.getElementById('layer-drag');
 
+    // 60fps Particle FX controller
+    this.fx = new ParticleSystem(
+      document.getElementById('fx-canvas'),
+      document.getElementById('victory-canvas')
+    );
+
+    this._applyTheme(this.theme, { persist: false, skipRender: true });
     this._buildStaticBoard();
     this._bindBoardPointers();
     this._bindControls();
@@ -255,6 +540,55 @@ class MorabarabaApp {
 
     // Immediately show Game Setup on launch; do NOT start AI until Start Game is tapped
     this._openSetupModal({ isLaunch: true });
+  }
+
+  _readSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_THEME_KEY);
+      if (saved && THEMES[saved]) return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return 'ebony';
+  }
+
+  _applyTheme(themeKey, { persist = true, skipRender = false } = {}) {
+    const key = THEMES[themeKey] ? themeKey : 'ebony';
+    const cfg = THEMES[key];
+    this.theme = key;
+
+    document.documentElement.setAttribute('data-theme', key);
+    if (this.elMetaThemeColor) {
+      this.elMetaThemeColor.setAttribute('content', cfg.metaColor);
+    }
+
+    // Sync SVG gradient stops directly for 100% consistent iOS WebKit rendering
+    const setStops = (prefix, stops) => {
+      for (let i = 0; i < stops.length; i += 1) {
+        const el = document.getElementById(`${prefix}-${i}`);
+        if (el) el.setAttribute('stop-color', stops[i]);
+      }
+    };
+    setStops('grad-board', cfg.boardStops);
+    setStops('grad-socket', cfg.socketStops);
+    setStops('grad-light', cfg.lightStops);
+    setStops('grad-dark', cfg.darkStops);
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(STORAGE_THEME_KEY, key);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    if (!skipRender) {
+      this.render();
+    }
+  }
+
+  _getThemeConfig() {
+    return THEMES[this.theme] || THEMES.ebony;
   }
 
   _isAiTurn(state = this.state) {
@@ -279,15 +613,22 @@ class MorabarabaApp {
       window.cancelAnimationFrame(this.animFrameId);
       this.animFrameId = null;
     }
+    if (this.shakeTimerId !== null) {
+      window.clearTimeout(this.shakeTimerId);
+      this.shakeTimerId = null;
+    }
     this.isAiThinking = false;
     this.isAnimating = false;
     this.drag = null;
     this.hiddenNode = null;
     this.boardSvg.classList.remove('is-dragging');
+    this.elBoardFrame.classList.remove('is-shaking', 'is-shaking-hard');
     this.layerDrag.replaceChildren();
+    this.layerFx.replaceChildren();
   }
 
   _buildStaticBoard() {
+    // 1. Layered inlaid / carved board lines
     for (const [a, b] of EDGES) {
       const p1 = nodeCoords(a);
       const p2 = nodeCoords(b);
@@ -295,10 +636,10 @@ class MorabarabaApp {
       this.layerLines.appendChild(
         createSvgEl('line', {
           x1: p1.cx,
-          y1: p1.cy + 1.2,
+          y1: p1.cy + 1.3,
           x2: p2.cx,
-          y2: p2.cy + 1.2,
-          class: 'board-line-shadow',
+          y2: p2.cy + 1.3,
+          class: 'board-line-groove',
         })
       );
       this.layerLines.appendChild(
@@ -310,20 +651,28 @@ class MorabarabaApp {
           class: 'board-line',
         })
       );
-    }
-
-    for (let i = 0; i < NODES.length; i += 1) {
-      const { cx, cy } = nodeCoords(i);
-      this.layerPips.appendChild(
-        createSvgEl('circle', {
-          cx,
-          cy,
-          r: 6.2,
-          class: 'node-pip',
+      this.layerLines.appendChild(
+        createSvgEl('line', {
+          x1: p1.cx,
+          y1: p1.cy - 0.7,
+          x2: p2.cx,
+          y2: p2.cy - 0.7,
+          class: 'board-line-sheen',
         })
       );
     }
 
+    // 2. 24 Recessed intersection sockets
+    for (let i = 0; i < NODES.length; i += 1) {
+      const { cx, cy } = nodeCoords(i);
+      const socket = createSvgEl('g', { class: 'node-socket' });
+      socket.appendChild(createSvgEl('circle', { cx, cy: cy + 0.6, r: 9.2, class: 'socket-rim' }));
+      socket.appendChild(createSvgEl('circle', { cx, cy, r: 8.1, class: 'socket-well' }));
+      socket.appendChild(createSvgEl('circle', { cx, cy, r: 2.2, class: 'socket-pin' }));
+      this.layerPips.appendChild(socket);
+    }
+
+    // 3. Generous invisible tap targets
     for (let i = 0; i < NODES.length; i += 1) {
       const { cx, cy } = nodeCoords(i);
       const hit = createSvgEl('circle', {
@@ -345,6 +694,59 @@ class MorabarabaApp {
       });
       this.layerHits.appendChild(hit);
     }
+  }
+
+  _spawnLandingPulse(nodeId) {
+    const { cx, cy } = nodeCoords(nodeId);
+    const ring = createSvgEl('circle', {
+      cx,
+      cy,
+      r: COW_RADIUS,
+      class: 'landing-pulse',
+    });
+    this.layerFx.appendChild(ring);
+    window.setTimeout(() => ring.remove(), 400);
+  }
+
+  _triggerCaptureFx(targetNodeId, capturedOwner, isSecondCapture) {
+    const { cx, cy } = nodeCoords(targetNodeId);
+    const themeCfg = this._getThemeConfig();
+
+    // 1. Subtle 2–3px board shake (re-triggered cleanly for sequential double captures)
+    this.elBoardFrame.classList.remove('is-shaking', 'is-shaking-hard');
+    void this.elBoardFrame.offsetWidth;
+    const shakeClass = isSecondCapture ? 'is-shaking-hard' : 'is-shaking';
+    this.elBoardFrame.classList.add(shakeClass);
+    if (this.shakeTimerId !== null) window.clearTimeout(this.shakeTimerId);
+    this.shakeTimerId = window.setTimeout(() => {
+      this.elBoardFrame.classList.remove('is-shaking', 'is-shaking-hard');
+      this.shakeTimerId = null;
+    }, 270);
+
+    // 2. Fast shrink-out animation on the captured cow + impact flash ring
+    const flash = createSvgEl('circle', {
+      cx,
+      cy,
+      r: COW_RADIUS + 2,
+      class: 'capture-flash-ring',
+    });
+    const ghost = createSvgEl('g', { class: 'captured-ghost' });
+    ghost.appendChild(buildCowVisual(capturedOwner, cx, cy, themeCfg, { filterId: 'piece-shadow' }));
+    this.layerFx.appendChild(flash);
+    this.layerFx.appendChild(ghost);
+    window.setTimeout(() => {
+      flash.remove();
+      ghost.remove();
+    }, 280);
+
+    // 3. 60fps Canvas spark burst
+    this.fx.spawnBoardBurst(
+      cx,
+      cy,
+      themeCfg.sparkColors,
+      isSecondCapture ? 28 : 20,
+      isSecondCapture ? 1.2 : 1.0
+    );
   }
 
   _clientToSvg(clientX, clientY) {
@@ -533,7 +935,9 @@ class MorabarabaApp {
     sound.playSelect();
 
     const g = createSvgEl('g', { class: 'drag-cow' });
-    g.appendChild(buildCowVisual(drag.owner, 0, 0, { filterId: 'drag-shadow' }));
+    g.appendChild(
+      buildCowVisual(drag.owner, 0, 0, this._getThemeConfig(), { filterId: 'drag-shadow' })
+    );
     this.layerDrag.replaceChildren(g);
     drag.dragEl = g;
 
@@ -619,7 +1023,9 @@ class MorabarabaApp {
 
     const g = createSvgEl('g', { class: 'drag-cow' });
     g.appendChild(
-      buildCowVisual(owner, 0, 0, { filterId: isFly ? 'drag-shadow' : 'piece-shadow' })
+      buildCowVisual(owner, 0, 0, this._getThemeConfig(), {
+        filterId: isFly ? 'drag-shadow' : 'piece-shadow',
+      })
     );
     this.layerDrag.replaceChildren(g);
 
@@ -685,6 +1091,17 @@ class MorabarabaApp {
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !this.elSetupModal.hidden) closeIfAllowed();
+    });
+
+    // Live-preview and persist Board Theme selection immediately
+    this.elSetupModal.querySelectorAll('[data-setup-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.unlock();
+        const chosenTheme = btn.getAttribute('data-setup-theme');
+        sound.playSelect();
+        this._applyTheme(chosenTheme, { persist: true });
+        this._syncSetupModal();
+      });
     });
 
     this.elSetupModal.querySelectorAll('[data-setup-mode]').forEach((btn) => {
@@ -754,8 +1171,8 @@ class MorabarabaApp {
 
     this.elSetupTitle.textContent = isLaunch ? 'Morabaraba' : 'Game Setup';
     this.elSetupSubtitle.textContent = isLaunch
-      ? 'Choose your mode and start playing'
-      : 'Change mode, AI difficulty, or color';
+      ? 'Choose your theme, mode, and start playing'
+      : 'Theme updates live · Start Game applies new match settings';
     this.elBtnSetupClose.hidden = isLaunch;
     this.elBtnSetupCancel.hidden = isLaunch;
     this.elSetupActions.classList.toggle('is-single', isLaunch);
@@ -765,6 +1182,9 @@ class MorabarabaApp {
   }
 
   _syncSetupModal() {
+    this.elSetupModal.querySelectorAll('[data-setup-theme]').forEach((btn) => {
+      btn.setAttribute('aria-checked', String(btn.getAttribute('data-setup-theme') === this.theme));
+    });
     this.elSetupModal.querySelectorAll('[data-setup-mode]').forEach((btn) => {
       btn.setAttribute('aria-checked', String(btn.getAttribute('data-setup-mode') === this.draftMode));
     });
@@ -783,13 +1203,17 @@ class MorabarabaApp {
   _syncSoundButton() {
     const muted = sound.isMuted();
     this.elBtnSound.setAttribute('aria-pressed', String(!muted));
-    this.elBtnSound.setAttribute('aria-label', muted ? 'Sound muted, tap to unmute' : 'Sound on, tap to mute');
+    this.elBtnSound.setAttribute(
+      'aria-label',
+      muted ? 'Sound muted, tap to unmute' : 'Sound on, tap to mute'
+    );
     this.elIconSoundOn.hidden = muted;
     this.elIconSoundOff.hidden = !muted;
   }
 
   startNewGame() {
     this._cancelPendingWork();
+    this.fx.clearAll();
     this.hasStartedGame = true;
     this.gameOverDismissed = false;
     this.elGameOverModal.hidden = true;
@@ -820,6 +1244,7 @@ class MorabarabaApp {
   handleUndo() {
     if (!this.undoSnapshot) return;
     this._cancelPendingWork();
+    this.fx.clearAll();
     this.state = this.undoSnapshot;
     this.undoSnapshot = null;
     this.selectedNode = null;
@@ -835,6 +1260,7 @@ class MorabarabaApp {
     const prev = this.state;
     const actor = prev.currentPlayer;
     const isHumanActor = this.mode === '2p' || actor === this.humanColor;
+    const capturedOwner = move.type === 'capture' ? prev.board[move.target] : null;
 
     if (isHumanActor) {
       this.undoSnapshot = prev;
@@ -846,21 +1272,34 @@ class MorabarabaApp {
     this.selectedNode = null;
     this.newlyPlacedNode = !fromDrag && !fromAnimation && move.type === 'place' ? move.to : null;
 
-    // Captures exclusively trigger playCapture (with extra snap on 2nd double-capture hit)
+    // Audio + synchronized 60fps visual FX
     const isSecondCapture = move.type === 'capture' && prev.lastMove?.type === 'capture';
     if (move.type === 'capture') {
       sound.playCapture(isSecondCapture);
-    } else if (next.pendingCaptures > 0) {
-      sound.playMill(next.pendingCaptures);
-    } else if (move.type === 'place') {
-      sound.playPlace();
+      if (capturedOwner) {
+        this._triggerCaptureFx(move.target, capturedOwner, isSecondCapture);
+      }
     } else {
-      sound.playMove(move.type === 'fly');
+      this._spawnLandingPulse(move.to);
+      if (next.pendingCaptures > 0) {
+        sound.playMill(next.pendingCaptures);
+        const themeCfg = this._getThemeConfig();
+        for (const mill of next.formedMills) {
+          this.fx.spawnMillSparkles(mill, themeCfg.sparkColors);
+        }
+      } else if (move.type === 'place') {
+        sound.playPlace();
+      } else {
+        sound.playMove(move.type === 'fly');
+      }
     }
 
     if (next.status !== 'playing') {
       this.gameOverDismissed = false;
       sound.playGameOver(next.status === 'draw');
+      if (next.status === 'won') {
+        this.fx.spawnVictoryConfetti();
+      }
     }
 
     this.render();
@@ -1022,7 +1461,6 @@ class MorabarabaApp {
       this.elGameOverModal.hidden = true;
     }
 
-    // Undo button state
     this.elBtnUndo.disabled = this.undoSnapshot === null;
   }
 
@@ -1031,6 +1469,9 @@ class MorabarabaApp {
     const legalMoves = getLegalMoves(state);
     const current = state.currentPlayer;
     const phase = getPlayerPhase(state, current);
+    const lightFlying = state.status === 'playing' && getPlayerPhase(state, 'light') === 'flying';
+    const darkFlying = state.status === 'playing' && getPlayerPhase(state, 'dark') === 'flying';
+    const themeCfg = this._getThemeConfig();
     const humanCanAct =
       this.hasStartedGame &&
       state.status === 'playing' &&
@@ -1041,6 +1482,7 @@ class MorabarabaApp {
     this.layerTargets.replaceChildren();
     this.layerPieces.replaceChildren();
 
+    // 1. Animated golden mill beams whenever a mill (or double mill) is active
     if (state.formedMills.length > 0 && state.pendingCaptures > 0) {
       for (const mill of state.formedMills) {
         const start = nodeCoords(mill[0]);
@@ -1051,13 +1493,23 @@ class MorabarabaApp {
             y1: start.cy,
             x2: end.cx,
             y2: end.cy,
-            class: 'mill-line',
+            class: 'mill-beam-glow',
             filter: 'url(#mill-glow)',
+          })
+        );
+        this.layerMills.appendChild(
+          createSvgEl('line', {
+            x1: start.cx,
+            y1: start.cy,
+            x2: end.cx,
+            y2: end.cy,
+            class: 'mill-beam-core',
           })
         );
       }
     }
 
+    // 2. Origin ghost ring while dragging a piece
     if (this.drag && this.drag.active) {
       const origin = nodeCoords(this.drag.originNode);
       this.layerTargets.appendChild(
@@ -1070,6 +1522,30 @@ class MorabarabaApp {
       );
     }
 
+    // 3. Soft glowing ring on the last moved / placed node so AI moves are easy to follow
+    const lastTargetNode =
+      state.lastMove && state.lastMove.type !== 'capture' ? state.lastMove.to : null;
+    if (lastTargetNode !== null && lastTargetNode !== this.hiddenNode && state.board[lastTargetNode]) {
+      const { cx, cy } = nodeCoords(lastTargetNode);
+      this.layerTargets.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS + 6.5,
+          class: 'last-move-ring-soft',
+        })
+      );
+      this.layerTargets.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS + 5.5,
+          class: 'last-move-ring',
+        })
+      );
+    }
+
+    // 4. Legal move / capture target highlights
     const destinationSet = new Set();
     const selectableSet = new Set();
     const capturableSet = new Set();
@@ -1149,8 +1625,7 @@ class MorabarabaApp {
       }
     }
 
-    const lastTargetNode =
-      state.lastMove && state.lastMove.type !== 'capture' ? state.lastMove.to : null;
+    // 5. Render weighted 3D engraved cows + Flying aura & state halos
     const opponent = getOpponent(current);
 
     for (let i = 0; i < state.board.length; i += 1) {
@@ -1160,6 +1635,7 @@ class MorabarabaApp {
       const { cx, cy } = nodeCoords(i);
       const isSelected = this.selectedNode === i;
       const isCapturable = capturableSet.has(i);
+      const isOwnerFlying = owner === 'light' ? lightFlying : darkFlying;
       const isProtectedOppMill =
         humanCanAct &&
         state.pendingCaptures > 0 &&
@@ -1178,6 +1654,26 @@ class MorabarabaApp {
           this.newlyPlacedNode === i ? ' is-new' : ''
         }`,
       });
+
+      // Gentle pulsing Flying aura around a player's 3 cows in Flying phase
+      if (isOwnerFlying && !isCapturable && !isSelected) {
+        g.appendChild(
+          createSvgEl('circle', {
+            cx,
+            cy,
+            r: COW_RADIUS + 7,
+            class: 'cow-flying-aura-soft',
+          })
+        );
+        g.appendChild(
+          createSvgEl('circle', {
+            cx,
+            cy,
+            r: COW_RADIUS + 5.5,
+            class: 'cow-flying-aura',
+          })
+        );
+      }
 
       if (isSelected) {
         g.appendChild(
@@ -1214,7 +1710,7 @@ class MorabarabaApp {
             class: 'cow-protected-ring',
           })
         );
-      } else if (isSelectable) {
+      } else if (isSelectable && !isOwnerFlying) {
         g.appendChild(
           createSvgEl('circle', {
             cx,
@@ -1225,16 +1721,11 @@ class MorabarabaApp {
         );
       }
 
-      g.appendChild(
-        buildCowVisual(owner, cx, cy, {
-          filterId: 'piece-shadow',
-          showLastPip: lastTargetNode === i,
-        })
-      );
-
+      g.appendChild(buildCowVisual(owner, cx, cy, themeCfg, { filterId: 'piece-shadow' }));
       this.layerPieces.appendChild(g);
     }
 
+    // 6. Update hit-target accessibility & drag cursors
     const hitCircles = this.layerHits.children;
     for (let i = 0; i < hitCircles.length; i += 1) {
       const hit = hitCircles[i];

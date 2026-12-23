@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="ebony">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#15181d" />
+  <meta name="theme-color" content="#0f1116" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,9 +22,12 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
+  <div class="tabletop-backdrop" aria-hidden="true"></div>
+  <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
+
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
@@ -106,7 +109,8 @@
     </div>
 
     <main class="board-stage" aria-label="Morabaraba game board">
-      <div class="board-frame">
+      <div class="board-spotlight" aria-hidden="true"></div>
+      <div class="board-frame" id="board-frame">
         <svg
           id="board-svg"
           class="board-svg"
@@ -115,58 +119,67 @@
           aria-label="24-node Morabaraba board"
         >
           <defs>
-            <!-- Warm walnut surface gradient -->
-            <radialGradient id="wood-surface" cx="48%" cy="44%" r="72%">
-              <stop offset="0%" stop-color="#cfa26e" />
-              <stop offset="58%" stop-color="#ba8852" />
-              <stop offset="100%" stop-color="#9e6d3d" />
+            <!-- Theme-synced board slab surface gradient -->
+            <radialGradient id="board-surface" cx="46%" cy="40%" r="74%">
+              <stop id="grad-board-0" offset="0%" stop-color="#2c2722" />
+              <stop id="grad-board-1" offset="58%" stop-color="#1e1a17" />
+              <stop id="grad-board-2" offset="100%" stop-color="#131110" />
             </radialGradient>
 
-            <!-- Subtle wood grain overlay pattern -->
-            <pattern id="wood-grain" width="120" height="48" patternUnits="userSpaceOnUse">
+            <!-- Subtle organic carved grain texture -->
+            <pattern id="board-grain" width="140" height="52" patternUnits="userSpaceOnUse">
               <path
-                d="M0 8 Q 30 5, 60 9 T 120 8 M0 22 Q 35 26, 70 21 T 120 23 M0 38 Q 28 34, 64 39 T 120 37"
+                d="M0 9 Q 35 5, 70 10 T 140 9 M0 25 Q 40 29, 80 23 T 140 26 M0 42 Q 32 37, 72 43 T 140 41"
                 fill="none"
-                stroke="#6e4420"
-                stroke-width="1.2"
-                stroke-opacity="0.11"
+                stroke="#000000"
+                stroke-width="1.25"
+                stroke-opacity="0.14"
               />
               <path
-                d="M0 15 Q 40 17, 80 14 T 120 16 M0 31 Q 32 29, 68 32 T 120 30"
+                d="M0 17 Q 45 20, 90 16 T 140 18 M0 34 Q 38 31, 76 35 T 140 33"
                 fill="none"
-                stroke="#f5d9b2"
-                stroke-width="0.9"
-                stroke-opacity="0.08"
+                stroke="#ffffff"
+                stroke-width="0.85"
+                stroke-opacity="0.06"
               />
             </pattern>
 
-            <!-- Ivory Light cow gradient -->
-            <radialGradient id="cow-light-grad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#fffef9" />
-              <stop offset="55%" stop-color="#f1e4cf" />
-              <stop offset="100%" stop-color="#cfb997" />
+            <!-- Recessed intersection socket gradient -->
+            <radialGradient id="socket-grad" cx="62%" cy="64%" r="65%">
+              <stop id="grad-socket-0" offset="0%" stop-color="#362e24" />
+              <stop id="grad-socket-1" offset="65%" stop-color="#14110e" />
+              <stop id="grad-socket-2" offset="100%" stop-color="#090706" />
             </radialGradient>
 
-            <!-- Obsidian Dark cow gradient with rich sheen -->
-            <radialGradient id="cow-dark-grad" cx="34%" cy="28%" r="72%">
-              <stop offset="0%" stop-color="#525b68" />
-              <stop offset="42%" stop-color="#20252d" />
-              <stop offset="100%" stop-color="#0b0e12" />
+            <!-- Weighted 3D Light cow dome gradient -->
+            <radialGradient id="cow-light-grad" cx="33%" cy="28%" r="72%">
+              <stop id="grad-light-0" offset="0%" stop-color="#fffef9" />
+              <stop id="grad-light-1" offset="44%" stop-color="#f4e8d2" />
+              <stop id="grad-light-2" offset="80%" stop-color="#d8c096" />
+              <stop id="grad-light-3" offset="100%" stop-color="#ae9063" />
             </radialGradient>
 
-            <!-- Soft grounding shadow for seated pieces -->
-            <filter id="piece-shadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="3.5" stdDeviation="3" flood-color="#1a1109" flood-opacity="0.46" />
+            <!-- Weighted 3D Dark cow dome gradient -->
+            <radialGradient id="cow-dark-grad" cx="33%" cy="27%" r="72%">
+              <stop id="grad-dark-0" offset="0%" stop-color="#5a5f6c" />
+              <stop id="grad-dark-1" offset="38%" stop-color="#252831" />
+              <stop id="grad-dark-2" offset="78%" stop-color="#12141a" />
+              <stop id="grad-dark-3" offset="100%" stop-color="#08090c" />
+            </radialGradient>
+
+            <!-- Directional shadow for seated weighted pieces -->
+            <filter id="piece-shadow" x="-35%" y="-35%" width="175%" height="175%">
+              <feDropShadow dx="1.2" dy="4.2" stdDeviation="3.4" flood-color="#070503" flood-opacity="0.56" />
             </filter>
 
-            <!-- Deeper elevated shadow when a cow is picked up / dragged -->
-            <filter id="drag-shadow" x="-50%" y="-50%" width="200%" height="200%">
-              <feDropShadow dx="0" dy="14" stdDeviation="7.5" flood-color="#120b05" flood-opacity="0.56" />
+            <!-- Expanded directional shadow when a piece is picked up / dragged -->
+            <filter id="drag-shadow" x="-60%" y="-60%" width="220%" height="220%">
+              <feDropShadow dx="3.5" dy="16" stdDeviation="9.5" flood-color="#040302" flood-opacity="0.66" />
             </filter>
 
-            <!-- Subtle glow for formed mill lines -->
-            <filter id="mill-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
+            <!-- Luminous golden bloom for formed mill beams -->
+            <filter id="mill-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -174,20 +187,11 @@
             </filter>
           </defs>
 
-          <!-- Board wooden slab -->
-          <rect x="12" y="12" width="576" height="576" rx="22" fill="url(#wood-surface)" />
-          <rect x="12" y="12" width="576" height="576" rx="22" fill="url(#wood-grain)" />
-          <rect
-            x="14"
-            y="14"
-            width="572"
-            height="572"
-            rx="20"
-            fill="none"
-            stroke="#f5d8b1"
-            stroke-opacity="0.28"
-            stroke-width="1.5"
-          />
+          <!-- Board slab with layered recessed edge -->
+          <rect x="10" y="10" width="580" height="580" rx="22" fill="url(#board-surface)" />
+          <rect x="10" y="10" width="580" height="580" rx="22" fill="url(#board-grain)" />
+          <rect x="12" y="12" width="576" height="576" rx="20" class="board-slab-trim" />
+          <rect x="20" y="20" width="560" height="560" rx="15" class="board-slab-inlay" />
 
           <!-- Dynamic SVG layers populated by app.js -->
           <g id="layer-lines"></g>
@@ -195,9 +199,13 @@
           <g id="layer-pips"></g>
           <g id="layer-targets"></g>
           <g id="layer-pieces"></g>
+          <g id="layer-fx" pointer-events="none"></g>
           <g id="layer-hits"></g>
           <g id="layer-drag" pointer-events="none"></g>
         </svg>
+
+        <!-- 60fps Canvas spark overlay aligned over the board -->
+        <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
       </div>
     </main>
 
@@ -220,13 +228,13 @@
     </footer>
   </div>
 
-  <!-- Game Setup Modal (shown on launch & via top-right Settings gear) -->
+  <!-- Game Setup / Settings Modal (shown on launch & via top-right Settings gear) -->
   <div class="modal-backdrop" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-heading">
           <h2 class="modal-title" id="setup-modal-title">Morabaraba</h2>
-          <p class="modal-subtitle" id="setup-modal-subtitle">Choose how you want to play</p>
+          <p class="modal-subtitle" id="setup-modal-subtitle">Choose your mode and start playing</p>
         </div>
         <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -234,6 +242,15 @@
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
+      </div>
+
+      <div class="setup-group">
+        <span class="setup-label">Board Theme</span>
+        <div class="seg-control seg-3" role="radiogroup" aria-label="Board theme">
+          <button type="button" class="seg-btn" data-setup-theme="ebony" aria-checked="true">Royal Ebony</button>
+          <button type="button" class="seg-btn" data-setup-theme="savanna" aria-checked="false">Savanna</button>
+          <button type="button" class="seg-btn" data-setup-theme="emerald" aria-checked="false">Emerald</button>
+        </div>
       </div>
 
       <div class="setup-group">
@@ -296,6 +313,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>
