@@ -1,23 +1,23 @@
 {
-  "name": "Morabaraba",
-  "short_name": "Morabaraba",
-  "description": "Play Morabaraba (Umlabalaba), the traditional Southern African strategy board game, offline or vs AI.",
+  "name": "uMlabalaba",
+  "short_name": "uMlabalaba",
+  "description": "Play uMlabalaba, the classic 24-node strategy board game, offline or vs AI.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#15181d",
-  "theme_color": "#15181d",
+  "orientation": "any",
+  "background_color": "#121622",
+  "theme_color": "#121622",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icons/icon-192.png?v=11",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/icon-512.png?v=11",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

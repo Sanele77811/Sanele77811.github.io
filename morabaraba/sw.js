@@ -1,10 +1,10 @@
 /**
- * Offline Service Worker for Morabaraba (/morabaraba/ scope only).
+ * Offline Service Worker for uMlabalaba (/morabaraba/ scope only).
  * Pre-caches all game code, icons, manifest, and wooden audio samples,
  * resolving cache-busted URLs (?v=...) offline via { ignoreSearch: true }.
  */
 
-const CACHE_NAME = 'morabaraba-offline-v10';
+const CACHE_NAME = 'morabaraba-offline-v11';
 
 const PRECACHE_ASSETS = [
   './',

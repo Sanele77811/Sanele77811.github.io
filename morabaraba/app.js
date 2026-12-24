@@ -1823,7 +1823,7 @@ class MorabarabaApp {
     this.draftDifficulty = this.aiDifficulty;
     this.draftColorPref = this.colorPreference;
 
-    this.elSetupTitle.textContent = isLaunch ? 'Morabaraba' : 'Setup';
+    this.elSetupTitle.textContent = isLaunch ? 'uMlabalaba' : 'Setup';
     this.elBtnSetupClose.hidden = isLaunch;
     this.elBtnSetupCancel.hidden = isLaunch;
     this.elSetupActions.classList.toggle('is-single', isLaunch);
