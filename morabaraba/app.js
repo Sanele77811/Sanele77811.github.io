@@ -34,7 +34,7 @@ const THEMES = Object.freeze({
     lightStops: ['#ffffff', '#f7f1e3', '#e3d5b7', '#c6b186'],
     darkStops: ['#4a4e5c', '#1c1f28', '#101218', '#07080b'],
     sparkColors: ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#FFFFFF'],
-    victoryColors: ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#FFF8DC'],
+    victoryColors: ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#F5EFE0'],
   }),
   masters: Object.freeze({
     key: 'masters',
@@ -44,7 +44,7 @@ const THEMES = Object.freeze({
     lightStops: ['#fffef7', '#f3e4c6', '#d5bc8d', '#ac8f5b'],
     darkStops: ['#4f5058', '#1f1f24', '#101014', '#070709'],
     sparkColors: ['#C81D25', '#F2B705', '#1D4ED8', '#15803D', '#FFFFFF'],
-    victoryColors: ['#F2B705', '#C81D25', '#1D4ED8', '#15803D', '#FFFFFF'],
+    victoryColors: ['#F2B705', '#C81D25', '#1D4ED8', '#15803D', '#F3D99B', '#FFFFFF'],
   }),
   premier: Object.freeze({
     key: 'premier',
@@ -53,23 +53,14 @@ const THEMES = Object.freeze({
     socketStops: ['#7a2a17', '#4a170c', '#290b05'],
     lightStops: ['#ffffff', '#f6efe0', '#e3d5ba', '#c4b18e'],
     darkStops: ['#4c515c', '#1d2027', '#101217', '#07080a'],
-    sparkColors: ['#F3EAD8', '#2A9D8F', '#F4B400', '#FFFFFF'],
-    victoryColors: ['#F3EAD8', '#2A9D8F', '#F4B400', '#FFFFFF', '#E76F51'],
+    sparkColors: ['#F3EAD8', '#2A9D8F', '#D68C2E', '#9E3822'],
+    victoryColors: ['#9E3822', '#F3EAD8', '#2A9D8F', '#D68C2E', '#F7F0DF'],
   }),
 });
 
 const PLAYER_LABELS = {
   light: 'Light',
   dark: 'Dark',
-};
-
-const END_REASON_LABELS = {
-  'insufficient-cows': 'Opponent reduced below 3 cows.',
-  'no-legal-moves': 'Opponent has no legal moves.',
-  'threefold-repetition': 'Threefold position repetition.',
-  'flying-draw': '10 moves without capture while flying.',
-  'no-capture-limit': '50 moves without capture.',
-  'board-full': 'Board filled with no captures.',
 };
 
 function nodeCoords(nodeId) {
@@ -949,27 +940,37 @@ class ParticleSystem {
     const palette =
       colors && colors.length > 0
         ? colors
-        : ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#FFFFFF'];
+        : ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#F5EFE0'];
     const cx = dims.w * 0.5;
-    const cy = dims.h * 0.45;
+    const cy = dims.h * 0.34;
 
-    for (let i = 0; i < 92; i += 1) {
-      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.65;
-      const speed = 140 + Math.random() * 290;
+    // Celebratory burst of fluttering ribbons and twinkling 4-point sparkles across the overlay
+    for (let i = 0; i < 88; i += 1) {
+      const isSparkle = i % 4 === 0;
+      const fromTopStream = i >= 56;
+      const angle = fromTopStream
+        ? Math.PI * 0.5 + (Math.random() - 0.5) * 0.6
+        : -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.55;
+      const speed = fromTopStream ? 55 + Math.random() * 110 : 130 + Math.random() * 270;
+
       this.victoryParticles.push({
-        x: cx + (Math.random() - 0.5) * dims.w * 0.36,
-        y: cy + (Math.random() - 0.5) * 60,
+        x: fromTopStream
+          ? Math.random() * dims.w
+          : cx + (Math.random() - 0.5) * Math.min(dims.w * 0.42, 180),
+        y: fromTopStream ? -14 - Math.random() * 60 : cy + (Math.random() - 0.5) * 44,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 75,
-        w: 5.0 + Math.random() * 5,
-        h: 3.0 + Math.random() * 3.5,
+        vy: fromTopStream ? speed : Math.sin(angle) * speed - 65,
+        w: isSparkle ? 4.5 + Math.random() * 4.2 : 9.5 + Math.random() * 7.5,
+        h: isSparkle ? 4.5 + Math.random() * 4.2 : 3.2 + Math.random() * 2.4,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 9,
+        vRot: (Math.random() - 0.5) * (isSparkle ? 4.2 : 7.5),
+        flip: Math.random() * Math.PI * 2,
+        vFlip: 4.5 + Math.random() * 5.5,
         wobble: Math.random() * Math.PI * 2,
         life: 0,
-        maxLife: 1.6 + Math.random() * 1.0,
+        maxLife: 1.85 + Math.random() * 1.15,
         color: palette[i % palette.length],
-        isEmber: i % 3 === 0,
+        isSparkle,
       });
     }
     this._ensureRunning();
@@ -1033,7 +1034,7 @@ class ParticleSystem {
       const dims = this._syncCanvasSize(this.victoryCanvas, this.victoryCtx);
       if (dims) {
         this.victoryCtx.clearRect(0, 0, dims.w, dims.h);
-        const airDrag = Math.pow(0.32, dt);
+        const airDrag = Math.pow(0.36, dt);
         for (let i = this.victoryParticles.length - 1; i >= 0; i -= 1) {
           const p = this.victoryParticles[i];
           p.life += dt;
@@ -1042,27 +1043,51 @@ class ParticleSystem {
             continue;
           }
           p.vx *= airDrag;
-          p.vy = p.vy * airDrag + 275 * dt;
-          p.wobble += 6 * dt;
-          p.x += (p.vx + Math.sin(p.wobble) * 24) * dt;
+          p.vy = p.vy * airDrag + (p.isSparkle ? 145 : 235) * dt;
+          p.wobble += 5.5 * dt;
+          p.flip += p.vFlip * dt;
+          p.x += (p.vx + Math.sin(p.wobble) * 28) * dt;
           p.y += p.vy * dt;
           p.rot += p.vRot * dt;
 
           const remain = 1 - p.life / p.maxLife;
-          const alpha = remain < 0.32 ? remain / 0.32 : 1;
-          this.victoryCtx.save();
-          this.victoryCtx.globalAlpha = alpha * 0.94;
-          this.victoryCtx.translate(p.x, p.y);
-          this.victoryCtx.rotate(p.rot);
-          this.victoryCtx.fillStyle = p.color;
-          if (p.isEmber) {
-            this.victoryCtx.beginPath();
-            this.victoryCtx.arc(0, 0, p.h * 0.72, 0, Math.PI * 2);
-            this.victoryCtx.fill();
+          const alpha = remain < 0.3 ? remain / 0.3 : 1;
+          const ctx = this.victoryCtx;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.isSparkle) {
+            // Twinkling 4-point star sparkle
+            const twinkle = 0.55 + 0.45 * Math.abs(Math.sin(p.flip));
+            ctx.globalAlpha = alpha * twinkle;
+            const r = p.w * (0.7 + 0.3 * twinkle);
+            const inner = r * 0.28;
+            ctx.beginPath();
+            ctx.moveTo(0, -r);
+            ctx.lineTo(inner, -inner);
+            ctx.lineTo(r, 0);
+            ctx.lineTo(inner, inner);
+            ctx.lineTo(0, r);
+            ctx.lineTo(-inner, inner);
+            ctx.lineTo(-r, 0);
+            ctx.lineTo(-inner, -inner);
+            ctx.closePath();
+            ctx.fill();
           } else {
-            this.victoryCtx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+            // 3D tumbling curved confetti ribbon
+            const scaleY = Math.max(0.22, Math.abs(Math.cos(p.flip)));
+            ctx.globalAlpha = alpha * 0.94;
+            ctx.scale(1, scaleY);
+            ctx.beginPath();
+            ctx.moveTo(-p.w * 0.5, -p.h * 0.45);
+            ctx.quadraticCurveTo(0, -p.h * 0.95, p.w * 0.5, -p.h * 0.35);
+            ctx.lineTo(p.w * 0.5, p.h * 0.45);
+            ctx.quadraticCurveTo(0, p.h * 0.05, -p.w * 0.5, p.h * 0.55);
+            ctx.closePath();
+            ctx.fill();
           }
-          this.victoryCtx.restore();
+          ctx.restore();
         }
         this.victoryCtx.globalAlpha = 1;
       }
@@ -1098,6 +1123,7 @@ class MorabarabaApp {
 
     // Game & interaction state
     this.state = createInitialState();
+    this.matchStats = this._createEmptyStats();
     this.undoSnapshot = null;
     this.selectedNode = null;
     this.newlyPlacedNode = null;
@@ -1125,7 +1151,7 @@ class MorabarabaApp {
     this.elBoardLight = document.getElementById('board-light');
     this.elBoardDark = document.getElementById('board-dark');
 
-    // Slim toolbar above the board
+    // Header & floating status pills
     this.elCapturePill = document.getElementById('capture-pill');
     this.elSidePill = document.getElementById('side-pill');
     this.elBtnSound = document.getElementById('btn-sound');
@@ -1149,9 +1175,11 @@ class MorabarabaApp {
     this.elGameOverModal = document.getElementById('gameover-modal');
     this.elGameOverEyebrow = document.getElementById('gameover-eyebrow');
     this.elGameOverTitle = document.getElementById('gameover-title');
-    this.elGameOverReason = document.getElementById('gameover-reason');
+    this.elGameOverRibbon = document.getElementById('gameover-ribbon');
+    this.elStatCaptures = document.getElementById('stat-captures');
+    this.elStatMills = document.getElementById('stat-mills');
+    this.elStatMoves = document.getElementById('stat-moves');
     this.elBtnGameOverClose = document.getElementById('btn-gameover-close');
-    this.elBtnGameOverSetup = document.getElementById('btn-gameover-setup');
     this.elBtnPlayAgain = document.getElementById('btn-play-again');
 
     // Board & SVG layers
@@ -1811,11 +1839,22 @@ class MorabarabaApp {
       sound.unlock();
       this.startNewGame();
     });
-    this.elBtnGameOverSetup.addEventListener('click', () => {
-      sound.unlock();
-      this.elGameOverModal.hidden = true;
-      this._openSetupModal({ isLaunch: false });
-    });
+  }
+
+  _createEmptyStats() {
+    return {
+      captures: { light: 0, dark: 0 },
+      mills: { light: 0, dark: 0 },
+      moves: 0,
+    };
+  }
+
+  _cloneStats(stats) {
+    return {
+      captures: { light: stats.captures.light, dark: stats.captures.dark },
+      mills: { light: stats.mills.light, dark: stats.mills.dark },
+      moves: stats.moves,
+    };
   }
 
   _openSetupModal({ isLaunch = false } = {}) {
@@ -1882,6 +1921,7 @@ class MorabarabaApp {
     }
 
     this.state = createInitialState();
+    this.matchStats = this._createEmptyStats();
     this.undoSnapshot = null;
     this.selectedNode = null;
     this.newlyPlacedNode = null;
@@ -1894,7 +1934,8 @@ class MorabarabaApp {
     if (!this.undoSnapshot) return;
     this._cancelPendingWork();
     this.fx.clearAll();
-    this.state = this.undoSnapshot;
+    this.state = this.undoSnapshot.state;
+    this.matchStats = this._cloneStats(this.undoSnapshot.stats);
     this.undoSnapshot = null;
     this.selectedNode = null;
     this.newlyPlacedNode = null;
@@ -1913,7 +1954,10 @@ class MorabarabaApp {
     const themeCfg = this._getThemeConfig();
 
     if (isHumanActor) {
-      this.undoSnapshot = prev;
+      this.undoSnapshot = {
+        state: prev,
+        stats: this._cloneStats(this.matchStats),
+      };
       this.assignedSideLabel = null;
     }
 
@@ -1921,6 +1965,16 @@ class MorabarabaApp {
     this.state = next;
     this.selectedNode = null;
     this.newlyPlacedNode = !fromDrag && !fromAnimation && move.type === 'place' ? move.to : null;
+
+    // Update live match stats
+    if (move.type === 'capture') {
+      this.matchStats.captures[actor] += 1;
+    } else {
+      this.matchStats.moves += 1;
+      if (next.formedMills.length > 0) {
+        this.matchStats.mills[actor] += next.formedMills.length;
+      }
+    }
 
     // Audio + synchronized 60fps visual FX
     const isSecondCapture = move.type === 'capture' && prev.lastMove?.type === 'capture';
@@ -1943,15 +1997,18 @@ class MorabarabaApp {
       }
     }
 
+    const isCelebrationWin =
+      next.status === 'won' && (this.mode === '2p' || next.winner === this.humanColor);
+
     if (next.status !== 'playing') {
       this.gameOverDismissed = false;
-      sound.playGameOver(next.status === 'draw');
+      sound.playGameOver(!isCelebrationWin);
     }
 
     // Render first so Game Over overlay & victory canvas are visible before spawning confetti
     this.render();
 
-    if (next.status === 'won') {
+    if (isCelebrationWin) {
       this.fx.spawnVictoryConfetti(themeCfg.victoryColors);
     }
 
@@ -2086,19 +2143,51 @@ class MorabarabaApp {
     }
 
     if (state.status !== 'playing' && !this.gameOverDismissed) {
-      const reason = END_REASON_LABELS[state.endReason] || 'Match complete.';
+      let outcome = 'draw';
+      let eyebrow = 'DRAW';
+      let title = 'EVEN MATCH';
+      let showRibbon = false;
+
       if (state.status === 'won') {
-        this.elGameOverEyebrow.textContent = 'Victory';
-        this.elGameOverTitle.textContent = isAiMode
-          ? state.winner === this.humanColor
-            ? 'You Win!'
-            : 'AI Wins!'
-          : `${PLAYER_LABELS[state.winner]} Wins!`;
-      } else {
-        this.elGameOverEyebrow.textContent = 'Match Drawn';
-        this.elGameOverTitle.textContent = 'Draw';
+        if (isAiMode) {
+          if (state.winner === this.humanColor) {
+            outcome = 'win';
+            eyebrow = 'VICTORY!';
+            title = 'YOU WIN!';
+            showRibbon = true;
+          } else {
+            outcome = 'loss';
+            eyebrow = 'DEFEAT';
+            title = 'AI WINS';
+            showRibbon = false;
+          }
+        } else {
+          outcome = 'win';
+          eyebrow = 'VICTORY!';
+          title = `${PLAYER_LABELS[state.winner].toUpperCase()} WINS!`;
+          showRibbon = true;
+        }
       }
-      this.elGameOverReason.textContent = reason;
+
+      const statSubject = isAiMode
+        ? this.humanColor
+        : state.status === 'won'
+          ? state.winner
+          : null;
+      const captures = statSubject
+        ? this.matchStats.captures[statSubject]
+        : this.matchStats.captures.light + this.matchStats.captures.dark;
+      const mills = statSubject
+        ? this.matchStats.mills[statSubject]
+        : this.matchStats.mills.light + this.matchStats.mills.dark;
+
+      this.elGameOverModal.setAttribute('data-outcome', outcome);
+      this.elGameOverEyebrow.textContent = eyebrow;
+      this.elGameOverTitle.textContent = title;
+      this.elGameOverRibbon.hidden = !showRibbon;
+      this.elStatCaptures.textContent = String(captures);
+      this.elStatMills.textContent = String(mills);
+      this.elStatMoves.textContent = String(this.matchStats.moves);
       this.elGameOverModal.hidden = false;
     } else if (state.status === 'playing') {
       this.elGameOverModal.hidden = true;

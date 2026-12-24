@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <div class="tabletop-backdrop" aria-hidden="true"></div>
@@ -406,30 +406,162 @@
     </div>
   </div>
 
-  <!-- Game Over Overlay (victory confetti canvas renders cleanly behind .modal-card) -->
-  <div class="modal-backdrop modal-backdrop-gameover" id="gameover-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
-    <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
+  <!-- Game Over / Victory Overlay (translucent blurred overlay directly over board) -->
+  <div class="modal-backdrop modal-backdrop-gameover" id="gameover-modal" data-outcome="win" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
     <div class="modal-card modal-card-gameover">
-      <div class="modal-header">
-        <span class="gameover-eyebrow" id="gameover-eyebrow">Game Over</span>
-        <button type="button" class="modal-close" id="btn-gameover-close" aria-label="View board">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+      <button type="button" class="modal-close gameover-close" id="btn-gameover-close" aria-label="View board">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="gameover-emblem-wrap" aria-hidden="true">
+        <div class="gameover-glow"></div>
+
+        <!-- Championship Trophy flanked by laurel leaves (auto-switches detail per active theme) -->
+        <svg class="gameover-svg gameover-svg-win" viewBox="0 0 180 112" fill="none">
+          <!-- Left Laurel Branch -->
+          <g class="laurel-branch">
+            <path d="M 52 94 C 28 84, 18 62, 24 34 C 26 26, 31 19, 38 14" stroke="var(--trophy-laurel)" stroke-width="2.4" stroke-linecap="round" />
+            <ellipse cx="32" cy="83" rx="7.5" ry="3.8" transform="rotate(-24 32 83)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="44" cy="79" rx="7" ry="3.5" transform="rotate(20 44 79)" fill="var(--trophy-laurel-hi)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="22" cy="68" rx="7.8" ry="3.8" transform="rotate(-48 22 68)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="35" cy="64" rx="7.2" ry="3.5" transform="rotate(-4 35 64)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="18" cy="50" rx="7.8" ry="3.8" transform="rotate(-70 18 50)" fill="var(--trophy-laurel-hi)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="31" cy="48" rx="7.2" ry="3.5" transform="rotate(-28 31 48)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="22" cy="33" rx="7.5" ry="3.6" transform="rotate(-84 22 33)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="34" cy="32" rx="7" ry="3.4" transform="rotate(-46 34 32)" fill="var(--trophy-laurel-hi)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="35" cy="18" rx="7.2" ry="3.4" transform="rotate(-62 35 18)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+          </g>
+
+          <!-- Right Laurel Branch (mirrored) -->
+          <g class="laurel-branch" transform="translate(180 0) scale(-1 1)">
+            <path d="M 52 94 C 28 84, 18 62, 24 34 C 26 26, 31 19, 38 14" stroke="var(--trophy-laurel)" stroke-width="2.4" stroke-linecap="round" />
+            <ellipse cx="32" cy="83" rx="7.5" ry="3.8" transform="rotate(-24 32 83)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="44" cy="79" rx="7" ry="3.5" transform="rotate(20 44 79)" fill="var(--trophy-laurel-hi)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="22" cy="68" rx="7.8" ry="3.8" transform="rotate(-48 22 68)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="35" cy="64" rx="7.2" ry="3.5" transform="rotate(-4 35 64)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="18" cy="50" rx="7.8" ry="3.8" transform="rotate(-70 18 50)" fill="var(--trophy-laurel-hi)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="31" cy="48" rx="7.2" ry="3.5" transform="rotate(-28 31 48)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="22" cy="33" rx="7.5" ry="3.6" transform="rotate(-84 22 33)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="34" cy="32" rx="7" ry="3.4" transform="rotate(-46 34 32)" fill="var(--trophy-laurel-hi)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+            <ellipse cx="35" cy="18" rx="7.2" ry="3.4" transform="rotate(-62 35 18)" fill="var(--trophy-laurel)" stroke="var(--trophy-stroke)" stroke-width="1.2" />
+          </g>
+
+          <!-- Trophy Handles -->
+          <path d="M 62 24 C 44 24, 44 50, 67 52" stroke="var(--trophy-stroke)" stroke-width="7.4" stroke-linecap="round" />
+          <path d="M 62 24 C 44 24, 44 50, 67 52" stroke="var(--trophy-cup-main)" stroke-width="4.2" stroke-linecap="round" />
+          <path d="M 118 24 C 136 24, 136 50, 113 52" stroke="var(--trophy-stroke)" stroke-width="7.4" stroke-linecap="round" />
+          <path d="M 118 24 C 136 24, 136 50, 113 52" stroke="var(--trophy-cup-main)" stroke-width="4.2" stroke-linecap="round" />
+
+          <!-- Trophy Stem & Pedestal Base -->
+          <path d="M 83 74 H 97 L 101 89 H 79 Z" fill="var(--trophy-cup-main)" stroke="var(--trophy-stroke)" stroke-width="2" stroke-linejoin="round" />
+          <rect x="66" y="88" width="48" height="8" rx="2.5" fill="var(--trophy-base)" stroke="var(--trophy-stroke)" stroke-width="2" />
+          <rect x="57" y="96" width="66" height="10" rx="3" fill="var(--trophy-base)" stroke="var(--trophy-base-trim)" stroke-width="1.8" />
+
+          <!-- Trophy Cup Body -->
+          <path d="M 61 18 H 119 L 114 52 C 111 67, 100 75, 90 76 C 80 75, 69 67, 66 52 Z" fill="var(--trophy-cup-main)" stroke="var(--trophy-stroke)" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Top Rim & Soft Highlight -->
+          <rect x="57" y="14" width="66" height="6.5" rx="3.2" fill="var(--trophy-cup-light)" stroke="var(--trophy-stroke)" stroke-width="2" />
+          <path d="M 69 25 L 72 52 C 74 60, 79 65, 84 68" stroke="var(--trophy-cup-light)" stroke-width="3.2" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Grand Arena Geometric Cup Band & Plinth Detail -->
+          <g class="trophy-detail trophy-detail-arena">
+            <rect x="65" y="34" width="50" height="14" fill="#111111" stroke="#FFFFFF" stroke-width="1.1" />
+            <polygon points="67,46 73,36 79,46" fill="#0057B8" />
+            <polygon points="79,46 85,36 91,46" fill="#F4B400" />
+            <polygon points="90,36 96,46 102,36" fill="#D92B2B" />
+            <polygon points="101,46 107,36 113,46" fill="#008751" />
+            <rect x="68" y="98.5" width="11" height="5" fill="#0057B8" />
+            <rect x="79" y="98.5" width="11" height="5" fill="#F4B400" />
+            <rect x="90" y="98.5" width="11" height="5" fill="#D92B2B" />
+            <rect x="101" y="98.5" width="11" height="5" fill="#008751" />
+          </g>
+
+          <!-- Master's Cup Multicolor Beadwork Band & Wood Plinth Detail -->
+          <g class="trophy-detail trophy-detail-masters">
+            <rect x="65" y="35" width="50" height="12" fill="#111111" stroke="#F2B705" stroke-width="1" />
+            <circle cx="71" cy="41" r="3.4" fill="#C81D25" stroke="#111111" stroke-width="0.8" />
+            <circle cx="78.5" cy="41" r="3.4" fill="#FFFFFF" stroke="#111111" stroke-width="0.8" />
+            <circle cx="86" cy="41" r="3.4" fill="#F2B705" stroke="#111111" stroke-width="0.8" />
+            <circle cx="94" cy="41" r="3.4" fill="#1D4ED8" stroke="#111111" stroke-width="0.8" />
+            <circle cx="101.5" cy="41" r="3.4" fill="#15803D" stroke="#111111" stroke-width="0.8" />
+            <circle cx="109" cy="41" r="3.4" fill="#C81D25" stroke="#111111" stroke-width="0.8" />
+            <circle cx="72" cy="101" r="2.6" fill="#C81D25" />
+            <circle cx="81" cy="101" r="2.6" fill="#F2B705" />
+            <circle cx="90" cy="101" r="2.6" fill="#FFFFFF" />
+            <circle cx="99" cy="101" r="2.6" fill="#1D4ED8" />
+            <circle cx="108" cy="101" r="2.6" fill="#15803D" />
+          </g>
+
+          <!-- Premier Open Cream-and-Black Braided Band & Turquoise Detail -->
+          <g class="trophy-detail trophy-detail-premier">
+            <rect x="65" y="34" width="50" height="14" fill="#F3EAD8" stroke="#141414" stroke-width="1.6" />
+            <line x1="65" y1="37.5" x2="115" y2="37.5" stroke="#141414" stroke-width="2" />
+            <line x1="65" y1="44.5" x2="115" y2="44.5" stroke="#141414" stroke-width="2" />
+            <polygon points="75,41 78,38.5 81,41 78,43.5" fill="#9E3822" />
+            <polygon points="87,41 90,38.5 93,41 90,43.5" fill="#2A9D8F" />
+            <polygon points="99,41 102,38.5 105,41 102,43.5" fill="#9E3822" />
+            <rect x="68" y="99" width="44" height="4" rx="1.5" fill="#9E3822" />
+            <circle cx="76" cy="101" r="1.8" fill="#F3EAD8" />
+            <circle cx="90" cy="101" r="2.1" fill="#2A9D8F" />
+            <circle cx="104" cy="101" r="1.8" fill="#F3EAD8" />
+          </g>
+        </svg>
+
+        <!-- Clean Motivating Crest for AI Win (Defeat) -->
+        <svg class="gameover-svg gameover-svg-loss" viewBox="0 0 120 92" fill="none">
+          <path d="M 60 10 L 94 22 V 48 C 94 67, 79 79, 60 85 C 41 79, 26 67, 26 48 V 22 Z" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M 60 19 L 85 28 V 47 C 85 61, 74 71, 60 76 C 46 71, 35 61, 35 47 V 28 Z" fill="none" stroke="var(--accent-primary)" stroke-width="1.6" opacity="0.6" />
+          <polygon points="60,34 73,47 60,60 47,47" fill="none" stroke="var(--text-primary)" stroke-width="2.2" />
+          <circle cx="60" cy="47" r="4" fill="var(--accent-primary)" />
+        </svg>
+
+        <!-- Clean Balanced Emblem for Draw -->
+        <svg class="gameover-svg gameover-svg-draw" viewBox="0 0 120 92" fill="none">
+          <circle cx="46" cy="46" r="24" fill="var(--surface-elevated)" stroke="var(--accent-primary)" stroke-width="2.4" />
+          <circle cx="74" cy="46" r="24" fill="var(--surface-elevated)" fill-opacity="0.88" stroke="var(--text-primary)" stroke-width="2.4" />
+          <circle cx="46" cy="46" r="14" fill="none" stroke="var(--border-strong)" stroke-width="1.6" />
+          <circle cx="74" cy="46" r="14" fill="none" stroke="var(--border-strong)" stroke-width="1.6" />
+          <circle cx="60" cy="46" r="4.5" fill="var(--accent-primary)" />
+        </svg>
       </div>
-      <div class="gameover-body">
-        <h2 class="gameover-title" id="gameover-title">Light Wins!</h2>
-        <p class="gameover-reason" id="gameover-reason">Opponent reduced below 3 cows.</p>
+
+      <div class="gameover-headings">
+        <span class="gameover-eyebrow" id="gameover-eyebrow">VICTORY!</span>
+        <h2 class="gameover-title" id="gameover-title">YOU WIN!</h2>
+        <div class="gameover-ribbon" id="gameover-ribbon">
+          <span class="ribbon-text">HALALA!</span>
+        </div>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-btn-secondary" id="btn-gameover-setup">Setup</button>
-        <button type="button" class="modal-btn modal-btn-primary" id="btn-play-again">Play Again</button>
+
+      <div class="gameover-stats" aria-label="Match statistics">
+        <div class="stat-pill">
+          <strong class="stat-value" id="stat-captures">0</strong>
+          <span class="stat-label">Cows Captured</span>
+        </div>
+        <div class="stat-pill">
+          <strong class="stat-value" id="stat-mills">0</strong>
+          <span class="stat-label">Mills Formed</span>
+        </div>
+        <div class="stat-pill">
+          <strong class="stat-value" id="stat-moves">0</strong>
+          <span class="stat-label">Moves</span>
+        </div>
       </div>
+
+      <button type="button" class="gameover-play-btn" id="btn-play-again">
+        <span>PLAY AGAIN</span>
+        <svg class="play-again-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+      </button>
     </div>
+    <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
   </div>
 
-  <script type="module" src="./app.js?v=11"></script>
+  <script type="module" src="./app.js?v=13"></script>
 </body>
 </html>

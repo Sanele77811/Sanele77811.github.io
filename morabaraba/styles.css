@@ -72,6 +72,31 @@
     #008751 48px, #008751 60px
   );
 
+  /* Game Over overlay tokens (strictly Grand Arena palette) */
+  --go-card-top: rgba(29, 35, 54, 0.92);
+  --go-card-bottom: rgba(17, 21, 33, 0.96);
+  --go-card-border: rgba(244, 180, 0, 0.5);
+  --go-glow-inner: rgba(244, 180, 0, 0.36);
+  --go-glow-outer: rgba(0, 87, 184, 0.16);
+  --go-ribbon-bg: #d92b2b;
+  --go-ribbon-tail: #0057b8;
+  --go-ribbon-border: #f4b400;
+  --go-ribbon-text: #f5efe0;
+  --go-pill-bg: rgba(245, 239, 224, 0.08);
+  --go-pill-border: rgba(245, 239, 224, 0.16);
+  --go-btn-bg: #f4b400;
+  --go-btn-border: #f5efe0;
+  --go-btn-text: #111111;
+  --go-btn-shadow: rgba(244, 180, 0, 0.34);
+  --trophy-cup-light: #f5efe0;
+  --trophy-cup-main: #f4b400;
+  --trophy-cup-shade: #0057b8;
+  --trophy-stroke: #111111;
+  --trophy-laurel: #008751;
+  --trophy-laurel-hi: #f4b400;
+  --trophy-base: #111111;
+  --trophy-base-trim: #f4b400;
+
   --font-display: 'Fraunces', Georgia, serif;
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
@@ -138,6 +163,31 @@
     #FFFFFF 33px, #FFFFFF 36px,
     #15803D 36px, #15803D 44px
   );
+
+  /* Game Over overlay tokens (strictly Master's Cup palette) */
+  --go-card-top: rgba(44, 29, 20, 0.93);
+  --go-card-bottom: rgba(23, 15, 10, 0.97);
+  --go-card-border: rgba(242, 183, 5, 0.5);
+  --go-glow-inner: rgba(242, 183, 5, 0.36);
+  --go-glow-outer: rgba(200, 29, 37, 0.16);
+  --go-ribbon-bg: #c81d25;
+  --go-ribbon-tail: #1d4ed8;
+  --go-ribbon-border: #f2b705;
+  --go-ribbon-text: #ffffff;
+  --go-pill-bg: rgba(243, 217, 155, 0.08);
+  --go-pill-border: rgba(242, 183, 5, 0.22);
+  --go-btn-bg: #f2b705;
+  --go-btn-border: #f3d99b;
+  --go-btn-text: #111111;
+  --go-btn-shadow: rgba(242, 183, 5, 0.34);
+  --trophy-cup-light: #f3d99b;
+  --trophy-cup-main: #f2b705;
+  --trophy-cup-shade: #3e2314;
+  --trophy-stroke: #111111;
+  --trophy-laurel: #15803d;
+  --trophy-laurel-hi: #f2b705;
+  --trophy-base: #3e2314;
+  --trophy-base-trim: #f2b705;
 }
 
 [data-theme='premier'] {
@@ -200,6 +250,31 @@
     #D68C2E 21px, #D68C2E 25px,
     #141414 25px, #141414 29px
   );
+
+  /* Game Over overlay tokens (strictly Premier Open palette) */
+  --go-card-top: rgba(43, 33, 30, 0.93);
+  --go-card-bottom: rgba(23, 17, 15, 0.97);
+  --go-card-border: rgba(243, 234, 216, 0.44);
+  --go-glow-inner: rgba(243, 234, 216, 0.28);
+  --go-glow-outer: rgba(158, 56, 34, 0.24);
+  --go-ribbon-bg: #9e3822;
+  --go-ribbon-tail: #2a9d8f;
+  --go-ribbon-border: #f3ead8;
+  --go-ribbon-text: #f3ead8;
+  --go-pill-bg: rgba(243, 234, 216, 0.08);
+  --go-pill-border: rgba(243, 234, 216, 0.2);
+  --go-btn-bg: #f3ead8;
+  --go-btn-border: #2a9d8f;
+  --go-btn-text: #141414;
+  --go-btn-shadow: rgba(243, 234, 216, 0.26);
+  --trophy-cup-light: #f7f0df;
+  --trophy-cup-main: #f3ead8;
+  --trophy-cup-shade: #9e3822;
+  --trophy-stroke: #141414;
+  --trophy-laurel: #2a9d8f;
+  --trophy-laurel-hi: #f3ead8;
+  --trophy-base: #141414;
+  --trophy-base-trim: #2a9d8f;
 }
 
 /* ==========================================================================
@@ -916,7 +991,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 4;
   pointer-events: none;
 }
 
@@ -1103,41 +1178,323 @@ body {
   box-shadow: 0 6px 18px rgba(221, 161, 38, 0.3);
 }
 
-/* Game Over Overlay Card */
+/* ==========================================================================
+ * Game Over / Victory Celebration Overlay (strictly active theme palette)
+ * ========================================================================== */
+
+.modal-backdrop-gameover {
+  background: rgba(8, 10, 14, 0.72);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+}
+
 .modal-card-gameover {
-  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  max-width: 360px;
+  padding: 20px 18px 18px;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(180deg, var(--go-card-top) 0%, var(--go-card-bottom) 100%);
+  border: 1.5px solid var(--go-card-border);
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.72),
+    0 0 36px var(--go-glow-outer),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: gameoverPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-card-gameover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--card-trim-bg);
+  opacity: 1;
+}
+
+.modal-backdrop-gameover[data-outcome='loss'] .modal-card-gameover {
+  border-color: var(--border-subtle);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.modal-backdrop-gameover[data-outcome='draw'] .modal-card-gameover {
+  border-color: var(--border-strong);
+}
+
+.gameover-close {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Emblem + Radial Glow */
+.gameover-emblem-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 176px;
+  height: 102px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.gameover-glow {
+  position: absolute;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--go-glow-inner) 0%,
+    var(--go-glow-outer) 48%,
+    transparent 74%
+  );
+  pointer-events: none;
+  animation: trophyGlowPulse 2.8s ease-in-out infinite;
+}
+
+.modal-backdrop-gameover[data-outcome='loss'] .gameover-glow,
+.modal-backdrop-gameover[data-outcome='draw'] .gameover-glow {
+  opacity: 0.32;
+  animation: none;
+}
+
+.gameover-svg {
+  position: relative;
+  z-index: 1;
+  display: none;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.modal-backdrop-gameover[data-outcome='win'] .gameover-svg-win {
+  display: block;
+}
+
+.modal-backdrop-gameover[data-outcome='loss'] .gameover-svg-loss {
+  display: block;
+  width: 108px;
+  height: 84px;
+}
+
+.modal-backdrop-gameover[data-outcome='draw'] .gameover-svg-draw {
+  display: block;
+  width: 108px;
+  height: 84px;
+}
+
+/* Auto-switch Trophy Geometric / Beaded / Braided detailing per active theme */
+.trophy-detail {
+  display: none;
+}
+
+:root .trophy-detail-arena,
+[data-theme='arena'] .trophy-detail-arena {
+  display: inline;
+}
+
+[data-theme='masters'] .trophy-detail-arena,
+[data-theme='premier'] .trophy-detail-arena {
+  display: none;
+}
+
+[data-theme='masters'] .trophy-detail-masters {
+  display: inline;
+}
+
+[data-theme='premier'] .trophy-detail-premier {
+  display: inline;
+}
+
+/* Celebratory Typography & HALALA! Ribbon Banner */
+.gameover-headings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
 }
 
 .gameover-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent-primary);
-  align-self: center;
 }
 
-.gameover-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 4px 0 6px;
+.modal-backdrop-gameover[data-outcome='loss'] .gameover-eyebrow {
+  color: var(--text-secondary);
 }
 
 .gameover-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: clamp(1.62rem, 6.2vw, 1.92rem);
   font-weight: 700;
-  line-height: 1.15;
+  letter-spacing: 0.02em;
+  line-height: 1.06;
+  text-transform: uppercase;
   color: var(--text-primary);
 }
 
-.gameover-reason {
-  margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.4;
+.gameover-ribbon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 5px 24px;
+  background: var(--go-ribbon-bg);
+  border-top: 1.5px solid var(--go-ribbon-border);
+  border-bottom: 1.5px solid var(--go-ribbon-border);
+  border-radius: 4px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.gameover-ribbon::before,
+.gameover-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  width: 14px;
+  height: calc(100% - 2px);
+  background: var(--go-ribbon-tail);
+  border-top: 1px solid var(--go-ribbon-border);
+  border-bottom: 1px solid var(--go-ribbon-border);
+  z-index: -1;
+}
+
+.gameover-ribbon::before {
+  left: -10px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 36% 50%);
+}
+
+.gameover-ribbon::after {
+  right: -10px;
+  clip-path: polygon(0 0, 100% 0, 64% 50%, 100% 100%, 0 100%);
+}
+
+.ribbon-text {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--go-ribbon-text);
+  line-height: 1;
+}
+
+/* Compact 3-Pill Live Match Stats Row */
+.gameover-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: var(--go-pill-bg);
+  border: 1px solid var(--go-pill-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Prominent Theme-Styled Single PLAY AGAIN Button */
+.gameover-play-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+  padding: 10px 18px;
+  border-radius: 13px;
+  background: var(--go-btn-bg);
+  border: 1.5px solid var(--go-btn-border);
+  color: var(--go-btn-text);
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px var(--go-btn-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 110ms ease, filter 140ms ease;
+}
+
+.gameover-play-btn:hover {
+  filter: brightness(1.06);
+}
+
+.gameover-play-btn:active {
+  transform: scale(0.97);
+}
+
+.play-again-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+@keyframes gameoverPop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes trophyGlowPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.68;
+  }
 }
 
 /* ==========================================================================
@@ -1430,6 +1787,49 @@ body {
 
   .modal-card-setup .modal-btn {
     min-height: 40px;
+  }
+
+  .modal-card-gameover {
+    max-width: 416px;
+    padding: 13px 16px 14px;
+    gap: 8px;
+  }
+
+  .gameover-emblem-wrap {
+    width: 136px;
+    height: 70px;
+    margin-top: 0;
+  }
+
+  .gameover-glow {
+    width: 130px;
+    height: 130px;
+  }
+
+  .gameover-title {
+    font-size: 1.46rem;
+  }
+
+  .gameover-ribbon {
+    margin-top: 3px;
+    padding: 4px 20px;
+  }
+
+  .ribbon-text {
+    font-size: 0.72rem;
+  }
+
+  .stat-pill {
+    padding: 6px 5px;
+  }
+
+  .stat-value {
+    font-size: 1.04rem;
+  }
+
+  .gameover-play-btn {
+    min-height: 41px;
+    font-size: 0.84rem;
   }
 }
 
