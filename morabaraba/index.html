@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="tabletop-backdrop" aria-hidden="true"></div>
@@ -110,11 +110,11 @@
     <main class="board-stage" aria-label="Morabaraba game board">
       <div class="board-spotlight" aria-hidden="true"></div>
       <div class="board-frame" id="board-frame">
-        <!-- Expanded viewBox (-38 -38 676 676) gives a bold 44-unit full-opacity SVG decorative border around the 588x588 playing court -->
+        <!-- Slim 32-unit (4.8%) full-opacity decorative SVG border around full 600x600 playing court -->
         <svg
           id="board-svg"
           class="board-svg"
-          viewBox="-38 -38 676 676"
+          viewBox="-32 -32 664 664"
           role="img"
           aria-label="24-node Morabaraba board"
         >
@@ -188,17 +188,17 @@
 
             <!-- Clip path for outer decorative frame -->
             <clipPath id="frame-clip">
-              <rect x="-38" y="-38" width="676" height="676" rx="22" />
+              <rect x="-32" y="-32" width="664" height="664" rx="20" />
             </clipPath>
           </defs>
 
           <!-- Full-opacity inline SVG theme border frame populated dynamically by app.js -->
           <g id="layer-theme-frame" clip-path="url(#frame-clip)"></g>
 
-          <!-- Inner playing court slab -->
-          <rect x="6" y="6" width="588" height="588" rx="10" fill="url(#board-surface)" />
-          <rect x="6" y="6" width="588" height="588" rx="10" fill="url(#board-grain)" />
-          <rect x="7" y="7" width="586" height="586" rx="9" class="board-slab-trim" />
+          <!-- Full 600x600 inner playing court slab -->
+          <rect x="0" y="0" width="600" height="600" rx="8" fill="url(#board-surface)" />
+          <rect x="0" y="0" width="600" height="600" rx="8" fill="url(#board-grain)" />
+          <rect x="1" y="1" width="598" height="598" rx="7.5" class="board-slab-trim" />
 
           <!-- Theme-specific subtle court corner accents (e.g. shield-stitch in Master's Cup) -->
           <g id="layer-court-accents" pointer-events="none"></g>
@@ -349,6 +349,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>

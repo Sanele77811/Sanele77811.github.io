@@ -14,14 +14,14 @@ import { chooseMove } from './ai.js';
 import { sound } from './sound.js?v=3';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const VIEWBOX_MIN = -38;
-const VIEWBOX_SIZE = 676;
-const BOARD_PADDING = 66;
-const GRID_STEP = (600 - BOARD_PADDING * 2) / 6; // 78 SVG units per logical grid step
-const HIT_RADIUS = 34; // Generous non-overlapping tap target (< 39 half-step)
-const COW_RADIUS = 23;
+const VIEWBOX_MIN = -32;
+const VIEWBOX_SIZE = 664;
+const BOARD_PADDING = 44;
+const GRID_STEP = (600 - BOARD_PADDING * 2) / 6; // ~85.33 SVG units per logical grid step
+const HIT_RADIUS = 38; // Generous non-overlapping tap target (< 42.6 half-step)
+const COW_RADIUS = 25.5;
 const DRAG_THRESHOLD_PX = 6;
-const SNAP_RADIUS_SVG = 54;
+const SNAP_RADIUS_SVG = 58;
 const AI_STEP_DELAY_MS = 400;
 const STORAGE_THEME_KEY = 'morabaraba_court_theme';
 
@@ -110,127 +110,118 @@ function createSvgEl(tag, attrs = {}) {
 }
 
 /* ============================================================================
- * Full-Opacity Inline SVG Decorative Board Frames (Zero External Images)
- * Frame outer bounds: [-38, -38] to [638, 638] (676x676)
- * Inner court bounds: [6, 6] to [594, 594] (588x588) -> 44-unit wide frame
+ * Slim 32-Unit (4.8%) Full-Opacity Inline SVG Decorative Board Frames
+ * Frame outer bounds: [-32, -32] to [632, 632] (664x664)
+ * Inner court bounds: [0, 0] to [600, 600] (600x600)
  * ============================================================================ */
 
 function buildArenaFrame() {
   const frag = document.createDocumentFragment();
 
-  // Solid bold black outer foundation
-  frag.appendChild(createSvgEl('rect', { x: -38, y: -38, width: 676, height: 676, fill: '#111111' }));
+  frag.appendChild(createSvgEl('rect', { x: -32, y: -32, width: 664, height: 664, fill: '#111111' }));
 
-  // Build one 84x40 horizontal geometric mural strip tile (7 tiles = 588 units exact!)
+  // 10 crisp 60x30 geometric mural tiles = 600 units exact!
   const buildStrip = (transform) => {
     const g = createSvgEl('g', { transform });
-    // White backing band with bold black horizontal rails
-    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: 42, fill: '#FFFFFF' }));
-    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: 3.5, fill: '#111111' }));
-    g.appendChild(createSvgEl('rect', { x: 0, y: 38.5, width: 588, height: 3.5, fill: '#111111' }));
+    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 600, height: 30, fill: '#FFFFFF' }));
+    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 600, height: 2.6, fill: '#111111' }));
+    g.appendChild(createSvgEl('rect', { x: 0, y: 27.4, width: 600, height: 2.6, fill: '#111111' }));
 
-    const tileW = 84;
+    const tileW = 60;
     const schemes = [
       { left: '#0057B8', right: '#008751', tri: '#D92B2B', chev: '#F4B400', inner: '#0057B8' },
       { left: '#008751', right: '#0057B8', tri: '#F4B400', chev: '#D92B2B', inner: '#008751' },
     ];
 
-    for (let i = 0; i < 7; i += 1) {
-      const x0 = i * tileW;
+    for (let i = 0; i < 10; i += 1) {
       const sc = schemes[i % 2];
-      const tg = createSvgEl('g', { transform: `translate(${x0}, 0)` });
+      const tg = createSvgEl('g', { transform: `translate(${i * tileW}, 0)` });
 
-      // Bold tile divider
-      tg.appendChild(createSvgEl('rect', { x: 0, y: 3.5, width: 2.5, height: 35, fill: '#111111' }));
+      tg.appendChild(createSvgEl('rect', { x: 0, y: 2.6, width: 2, height: 24.8, fill: '#111111' }));
 
-      // Left stepped pyramid rising from bottom rail
+      // Left stepped pyramid
       tg.appendChild(
         createSvgEl('polygon', {
-          points: '2.5,38.5 2.5,11 11,11 11,20 19,20 19,29 27,29 27,38.5',
+          points: '2,27.4 2,8 8.2,8 8.2,14.5 14,14.5 14,21 19.5,21 19.5,27.4',
           fill: sc.left,
-          stroke: '#111111',
-          'stroke-width': 2,
-          'stroke-linejoin': 'miter',
-        })
-      );
-      // White inner step highlight on left pyramid
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '5.5,36 5.5,24 13,24 13,31 19,31 19,36',
-          fill: '#FFFFFF',
-          stroke: '#111111',
-          'stroke-width': 1.4,
-        })
-      );
-
-      // Right stepped pyramid (mirrored)
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '81.5,38.5 81.5,11 73,11 73,20 65,20 65,29 57,29 57,38.5',
-          fill: sc.right,
-          stroke: '#111111',
-          'stroke-width': 2,
-          'stroke-linejoin': 'miter',
-        })
-      );
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '78.5,36 78.5,24 71,24 71,31 65,31 65,36',
-          fill: '#FFFFFF',
-          stroke: '#111111',
-          'stroke-width': 1.4,
-        })
-      );
-
-      // Top inverted accent triangles framing the central chevron
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '11,3.5 34,3.5 22.5,16',
-          fill: sc.chev,
-          stroke: '#111111',
-          'stroke-width': 1.8,
-        })
-      );
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '50,3.5 73,3.5 61.5,16',
-          fill: sc.chev,
-          stroke: '#111111',
-          'stroke-width': 1.8,
-        })
-      );
-
-      // Central tall bold triangle with nested chevron
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '22,38.5 42,6.5 62,38.5',
-          fill: sc.tri,
-          stroke: '#111111',
-          'stroke-width': 2.2,
-        })
-      );
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '29.5,38.5 42,17 54.5,38.5',
-          fill: '#FFFFFF',
-          stroke: '#111111',
-          'stroke-width': 1.8,
-        })
-      );
-      tg.appendChild(
-        createSvgEl('polygon', {
-          points: '34.5,38.5 42,25 49.5,38.5',
-          fill: sc.chev,
           stroke: '#111111',
           'stroke-width': 1.6,
         })
       );
       tg.appendChild(
         createSvgEl('polygon', {
-          points: '38.5,38.5 42,32 45.5,38.5',
-          fill: sc.inner,
+          points: '4.2,25.6 4.2,17.2 9.5,17.2 9.5,22.2 14,22.2 14,25.6',
+          fill: '#FFFFFF',
           stroke: '#111111',
-          'stroke-width': 1.2,
+          'stroke-width': 1.1,
+        })
+      );
+
+      // Right stepped pyramid (mirrored)
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '58,27.4 58,8 51.8,8 51.8,14.5 46,14.5 46,21 40.5,21 40.5,27.4',
+          fill: sc.right,
+          stroke: '#111111',
+          'stroke-width': 1.6,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '55.8,25.6 55.8,17.2 50.5,17.2 50.5,22.2 46,22.2 46,25.6',
+          fill: '#FFFFFF',
+          stroke: '#111111',
+          'stroke-width': 1.1,
+        })
+      );
+
+      // Top accent triangles
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '8,2.6 24.5,2.6 16.2,11.8',
+          fill: sc.chev,
+          stroke: '#111111',
+          'stroke-width': 1.5,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '35.5,2.6 52,2.6 43.8,11.8',
+          fill: sc.chev,
+          stroke: '#111111',
+          'stroke-width': 1.5,
+        })
+      );
+
+      // Central bold triangle & nested chevron
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '15.5,27.4 30,4.8 44.5,27.4',
+          fill: sc.tri,
+          stroke: '#111111',
+          'stroke-width': 1.8,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '21,27.4 30,12.4 39,27.4',
+          fill: '#FFFFFF',
+          stroke: '#111111',
+          'stroke-width': 1.4,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '24.5,27.4 30,18 35.5,27.4',
+          fill: sc.chev,
+          stroke: '#111111',
+          'stroke-width': 1.3,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '27.4,27.4 30,22.8 32.6,27.4',
+          fill: sc.inner,
         })
       );
 
@@ -239,61 +230,60 @@ function buildArenaFrame() {
     return g;
   };
 
-  // Top, Bottom, Left, Right mural borders
-  frag.appendChild(buildStrip('translate(6, -37)'));
-  frag.appendChild(buildStrip('translate(594, 637) rotate(180)'));
-  frag.appendChild(buildStrip('translate(637, 6) rotate(90)'));
-  frag.appendChild(buildStrip('translate(-37, 594) rotate(270)'));
+  frag.appendChild(buildStrip('translate(0, -31)'));
+  frag.appendChild(buildStrip('translate(600, 631) rotate(180)'));
+  frag.appendChild(buildStrip('translate(631, 0) rotate(90)'));
+  frag.appendChild(buildStrip('translate(-31, 600) rotate(270)'));
 
-  // 4 Crisp Geometric Corner Medallions
+  // 4 Crisp 32x32 Geometric Corner Medallions
   const corners = [
-    [-38, -38],
-    [594, -38],
-    [594, 594],
-    [-38, 594],
+    [-32, -32],
+    [600, -32],
+    [600, 600],
+    [-32, 600],
   ];
   for (const [cx, cy] of corners) {
     const cg = createSvgEl('g', { transform: `translate(${cx}, ${cy})` });
-    cg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 44, height: 44, fill: '#111111' }));
+    cg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 32, height: 32, fill: '#111111' }));
     cg.appendChild(
       createSvgEl('rect', {
-        x: 3.5,
-        y: 3.5,
-        width: 37,
-        height: 37,
+        x: 2.5,
+        y: 2.5,
+        width: 27,
+        height: 27,
         fill: '#FFFFFF',
+        stroke: '#111111',
+        'stroke-width': 1.4,
+      })
+    );
+    cg.appendChild(
+      createSvgEl('polygon', {
+        points: '16,4 28,16 16,28 4,16',
+        fill: '#0057B8',
         stroke: '#111111',
         'stroke-width': 1.6,
       })
     );
     cg.appendChild(
-      createSvgEl('polygon', {
-        points: '22,5.5 38.5,22 22,38.5 5.5,22',
-        fill: '#0057B8',
-        stroke: '#111111',
-        'stroke-width': 2,
-      })
-    );
-    cg.appendChild(
       createSvgEl('rect', {
-        x: 13.5,
-        y: 13.5,
-        width: 17,
-        height: 17,
+        x: 9.8,
+        y: 9.8,
+        width: 12.4,
+        height: 12.4,
         fill: '#D92B2B',
         stroke: '#FFFFFF',
-        'stroke-width': 1.8,
+        'stroke-width': 1.4,
       })
     );
     cg.appendChild(
       createSvgEl('polygon', {
-        points: '22,15 29,22 22,29 15,22',
+        points: '16,11 21,16 16,21 11,16',
         fill: '#F4B400',
         stroke: '#111111',
-        'stroke-width': 1.5,
+        'stroke-width': 1.2,
       })
     );
-    cg.appendChild(createSvgEl('circle', { cx: 22, cy: 22, r: 2.6, fill: '#008751' }));
+    cg.appendChild(createSvgEl('circle', { cx: 16, cy: 16, r: 2, fill: '#008751' }));
     frag.appendChild(cg);
   }
 
@@ -303,10 +293,8 @@ function buildArenaFrame() {
 function buildMastersFrame() {
   const frag = document.createDocumentFragment();
 
-  // Solid jet-black beadwork loom backing
-  frag.appendChild(createSvgEl('rect', { x: -38, y: -38, width: 676, height: 676, fill: '#111111' }));
+  frag.appendChild(createSvgEl('rect', { x: -32, y: -32, width: 664, height: 664, fill: '#111111' }));
 
-  // Inline SVG pattern of rounded beads forming multicolored diamond lozenges (12 cols x 5 rows)
   const palette = {
     K: '#111111',
     W: '#FFFFFF',
@@ -316,15 +304,6 @@ function buildMastersFrame() {
     G: '#15803D',
   };
 
-  // Two alternating diamond lozenges per 12-bead repeat (Crimson/Gold & Royal Blue/Forest Green)
-  const grid = [
-    'KKWKKKKKKWKK',
-    'KWRWKKKKWBWK',
-    'WRYRWKKWBGBW',
-    'KWRWKKKKWBWK',
-    'KKWKKKKKKWKK',
-  ];
-  // Fill inter-diamond triangles with crisp secondary beads so the entire loom glows at full opacity
   const richGrid = [
     'GBWBGKKRYWRY',
     'BWRWBGKYWBWY',
@@ -333,10 +312,11 @@ function buildMastersFrame() {
     'GBWBGKKRYWRY',
   ];
 
-  const beadW = 8.16;
-  const beadH = 7.4;
-  const patW = 12 * beadW; // 97.92 -> 6 repeats = 587.52 (clean fit over 588!)
-  const patH = 5 * beadH;  // 37
+  // 12 cols x 6.25 = 75 -> 8 exact repeats across 600 units!
+  const beadW = 6.25;
+  const beadH = 5.4;
+  const patW = 12 * beadW; // 75
+  const patH = 5 * beadH;  // 27
 
   const defs = createSvgEl('defs');
   const pat = createSvgEl('pattern', {
@@ -352,10 +332,10 @@ function buildMastersFrame() {
     for (let col = 0; col < line.length; col += 1) {
       const code = line[col];
       const fill = palette[code] || palette.K;
-      const bx = col * beadW + 0.55;
-      const by = row * beadH + 0.55;
-      const bw = beadW - 1.1;
-      const bh = beadH - 1.1;
+      const bx = col * beadW + 0.42;
+      const by = row * beadH + 0.42;
+      const bw = beadW - 0.84;
+      const bh = beadH - 0.84;
 
       pat.appendChild(
         createSvgEl('rect', {
@@ -363,13 +343,12 @@ function buildMastersFrame() {
           y: by.toFixed(2),
           width: bw.toFixed(2),
           height: bh.toFixed(2),
-          rx: 2.8,
-          ry: 2.8,
+          rx: 2.1,
+          ry: 2.1,
           fill,
         })
       );
 
-      // Glossy glass-bead specular highlight on every non-black bead
       if (code !== 'K') {
         pat.appendChild(
           createSvgEl('ellipse', {
@@ -387,23 +366,21 @@ function buildMastersFrame() {
   defs.appendChild(pat);
   frag.appendChild(defs);
 
-  // Render all 4 beaded border strips cleanly using the single lightweight pattern
   const strips = [
-    'translate(6, -34.5)',
-    'translate(594, 634.5) rotate(180)',
-    'translate(634.5, 6) rotate(90)',
-    'translate(-34.5, 594) rotate(270)',
+    'translate(0, -29.5)',
+    'translate(600, 629.5) rotate(180)',
+    'translate(629.5, 0) rotate(90)',
+    'translate(-29.5, 600) rotate(270)',
   ];
   for (const transform of strips) {
     const sg = createSvgEl('g', { transform });
-    sg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: patH, fill: 'url(#masters-bead-pattern)' }));
-    // Thin gold bead-cord borders
-    sg.appendChild(createSvgEl('line', { x1: 0, y1: -1.5, x2: 588, y2: -1.5, stroke: '#F2B705', 'stroke-width': 1.4 }));
-    sg.appendChild(createSvgEl('line', { x1: 0, y1: patH + 1.5, x2: 588, y2: patH + 1.5, stroke: '#F2B705', 'stroke-width': 1.4 }));
+    sg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 600, height: patH, fill: 'url(#masters-bead-pattern)' }));
+    sg.appendChild(createSvgEl('line', { x1: 0, y1: -1.3, x2: 600, y2: -1.3, stroke: '#F2B705', 'stroke-width': 1.2 }));
+    sg.appendChild(createSvgEl('line', { x1: 0, y1: patH + 1.3, x2: 600, y2: patH + 1.3, stroke: '#F2B705', 'stroke-width': 1.2 }));
     frag.appendChild(sg);
   }
 
-  // 4 Beaded 5x5 Diamond Corner Rosettes
+  // 4 Beaded 5x5 Diamond Corner Rosettes (32x32)
   const cornerGrid = [
     'KRWRK',
     'RWYWR',
@@ -412,24 +389,24 @@ function buildMastersFrame() {
     'KRWRK',
   ];
   const corners = [
-    [-36, -36],
-    [596, -36],
-    [596, 596],
-    [-36, 596],
+    [-31, -31],
+    [601, -31],
+    [601, 601],
+    [-31, 601],
   ];
   for (const [cx, cy] of corners) {
     const cg = createSvgEl('g', { transform: `translate(${cx}, ${cy})` });
-    cg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 40, height: 40, fill: '#111111' }));
+    cg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 30, height: 30, fill: '#111111' }));
     for (let r = 0; r < 5; r += 1) {
       for (let c = 0; c < 5; c += 1) {
         const code = cornerGrid[r][c];
         cg.appendChild(
           createSvgEl('rect', {
-            x: c * 7.8 + 0.9,
-            y: r * 7.8 + 0.9,
-            width: 6.4,
-            height: 6.4,
-            rx: 2.6,
+            x: c * 5.8 + 0.7,
+            y: r * 5.8 + 0.7,
+            width: 4.8,
+            height: 4.8,
+            rx: 2,
             fill: palette[code],
           })
         );
@@ -443,28 +420,28 @@ function buildMastersFrame() {
 
 function buildMastersCourtAccents() {
   const frag = document.createDocumentFragment();
-  // Subtle shield-stitch corner lacing accents tucked cleanly in the 4 court corners
+  // Compact shield-stitch corner accents tucked neatly clear of outer nodes at 44/556
   const corners = [
-    { x: 26, y: 26, rot: -45 },
-    { x: 574, y: 26, rot: 45 },
-    { x: 574, y: 574, rot: 135 },
-    { x: 26, y: 574, rot: -135 },
+    { x: 16, y: 16, rot: -45 },
+    { x: 584, y: 16, rot: 45 },
+    { x: 584, y: 584, rot: 135 },
+    { x: 16, y: 584, rot: -135 },
   ];
   for (const c of corners) {
     const g = createSvgEl('g', { transform: `translate(${c.x}, ${c.y}) rotate(${c.rot})` });
-    g.appendChild(createSvgEl('line', { x1: 0, y1: -11, x2: 0, y2: 11, stroke: '#120803', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
-    for (const dy of [-6.5, 0, 6.5]) {
+    g.appendChild(createSvgEl('line', { x1: 0, y1: -8, x2: 0, y2: 8, stroke: '#120803', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
+    for (const dy of [-4.6, 0, 4.6]) {
       g.appendChild(
         createSvgEl('rect', {
-          x: -5.5,
-          y: dy - 1.6,
-          width: 11,
-          height: 3.2,
-          rx: 1.5,
+          x: -4.2,
+          y: dy - 1.2,
+          width: 8.4,
+          height: 2.4,
+          rx: 1.1,
           fill: '#F3D99B',
           stroke: '#160A04',
-          'stroke-width': 0.9,
-          opacity: 0.72,
+          'stroke-width': 0.8,
+          opacity: 0.7,
         })
       );
     }
@@ -476,7 +453,6 @@ function buildMastersCourtAccents() {
 function buildPremierFrame() {
   const frag = document.createDocumentFragment();
 
-  // Crisp woven cream border base (#F3EAD8) with subtle textile weave pattern
   const defs = createSvgEl('defs');
   const weavePat = createSvgEl('pattern', {
     id: 'premier-weave-pattern',
@@ -489,71 +465,55 @@ function buildPremierFrame() {
   weavePat.appendChild(createSvgEl('path', { d: 'M2.5 0 V10 M7.5 0 V10', stroke: '#E8DEC7', 'stroke-width': 0.85 }));
   defs.appendChild(weavePat);
 
-  // Repeating black-and-ochre diamond trim strip (width 28, 21 tiles = 588 exact!)
+  // 25-unit repeat x 24 tiles = 600 exact!
   const trimPat = createSvgEl('pattern', {
     id: 'premier-diamond-trim',
-    width: 28,
-    height: 16,
+    width: 25,
+    height: 12,
     patternUnits: 'userSpaceOnUse',
   });
-  trimPat.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 28, height: 16, fill: '#F3EAD8' }));
-  // Outer bold black diamond
-  trimPat.appendChild(
-    createSvgEl('polygon', {
-      points: '14,1 26,8 14,15 2,8',
-      fill: '#141414',
-    })
-  );
-  // Inner warm ochre diamond
-  trimPat.appendChild(
-    createSvgEl('polygon', {
-      points: '14,3.8 21.4,8 14,12.2 6.6,8',
-      fill: '#D68C2E',
-    })
-  );
-  // Crisp cream center pip
-  trimPat.appendChild(createSvgEl('circle', { cx: 14, cy: 8, r: 1.7, fill: '#F3EAD8' }));
-  // Small black accent dots between diamonds
-  trimPat.appendChild(createSvgEl('circle', { cx: 0, cy: 8, r: 1.6, fill: '#141414' }));
-  trimPat.appendChild(createSvgEl('circle', { cx: 28, cy: 8, r: 1.6, fill: '#141414' }));
+  trimPat.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 25, height: 12, fill: '#F3EAD8' }));
+  trimPat.appendChild(createSvgEl('polygon', { points: '12.5,0.6 23,6 12.5,11.4 2,6', fill: '#141414' }));
+  trimPat.appendChild(createSvgEl('polygon', { points: '12.5,2.8 18.8,6 12.5,9.2 6.2,6', fill: '#D68C2E' }));
+  trimPat.appendChild(createSvgEl('circle', { cx: 12.5, cy: 6, r: 1.4, fill: '#F3EAD8' }));
+  trimPat.appendChild(createSvgEl('circle', { cx: 0, cy: 6, r: 1.3, fill: '#141414' }));
+  trimPat.appendChild(createSvgEl('circle', { cx: 25, cy: 6, r: 1.3, fill: '#141414' }));
   defs.appendChild(trimPat);
   frag.appendChild(defs);
 
-  // Woven cream foundation
-  frag.appendChild(createSvgEl('rect', { x: -38, y: -38, width: 676, height: 676, fill: 'url(#premier-weave-pattern)' }));
+  frag.appendChild(createSvgEl('rect', { x: -32, y: -32, width: 664, height: 664, fill: 'url(#premier-weave-pattern)' }));
 
-  // Sharp parallel black braid stripes wrapping the outer & inner frame edges
-  frag.appendChild(createSvgEl('rect', { x: -35, y: -35, width: 670, height: 670, rx: 19, fill: 'none', stroke: '#141414', 'stroke-width': 4.8 }));
-  frag.appendChild(createSvgEl('rect', { x: -27.5, y: -27.5, width: 655, height: 655, rx: 16, fill: 'none', stroke: '#141414', 'stroke-width': 2.6 }));
-  frag.appendChild(createSvgEl('rect', { x: -3.5, y: -3.5, width: 607, height: 607, rx: 12, fill: 'none', stroke: '#141414', 'stroke-width': 3.4 }));
-  frag.appendChild(createSvgEl('rect', { x: 2.5, y: 2.5, width: 595, height: 595, rx: 10.5, fill: 'none', stroke: '#141414', 'stroke-width': 1.8 }));
+  // Sharp parallel black braid stripes around the 32-unit border
+  frag.appendChild(createSvgEl('rect', { x: -29.8, y: -29.8, width: 659.6, height: 659.6, rx: 17, fill: 'none', stroke: '#141414', 'stroke-width': 3.8 }));
+  frag.appendChild(createSvgEl('rect', { x: -23.6, y: -23.6, width: 647.2, height: 647.2, rx: 14, fill: 'none', stroke: '#141414', 'stroke-width': 2.0 }));
+  frag.appendChild(createSvgEl('rect', { x: -5.2, y: -5.2, width: 610.4, height: 610.4, rx: 10, fill: 'none', stroke: '#141414', 'stroke-width': 2.6 }));
+  frag.appendChild(createSvgEl('rect', { x: -0.8, y: -0.8, width: 601.6, height: 601.6, rx: 8.5, fill: 'none', stroke: '#141414', 'stroke-width': 1.5 }));
 
-  // Black-and-ochre diamond trim along all 4 woven side channels
   const strips = [
-    'translate(6, -23.5)',
-    'translate(594, 623.5) rotate(180)',
-    'translate(623.5, 6) rotate(90)',
-    'translate(-23.5, 594) rotate(270)',
+    'translate(0, -20.5)',
+    'translate(600, 620.5) rotate(180)',
+    'translate(620.5, 0) rotate(90)',
+    'translate(-20.5, 600) rotate(270)',
   ];
   for (const transform of strips) {
     const sg = createSvgEl('g', { transform });
-    sg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: 16, fill: 'url(#premier-diamond-trim)' }));
+    sg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 600, height: 12, fill: 'url(#premier-diamond-trim)' }));
     frag.appendChild(sg);
   }
 
-  // 4 Crisp Braided Corner Rosettes (black, cream, and ochre)
+  // 4 Crisp Braided Corner Rosettes
   const corners = [
-    [-16, -16],
-    [616, -16],
-    [616, 616],
-    [-16, 616],
+    [-14.5, -14.5],
+    [614.5, -14.5],
+    [614.5, 614.5],
+    [-14.5, 614.5],
   ];
   for (const [cx, cy] of corners) {
     const cg = createSvgEl('g', { transform: `translate(${cx}, ${cy})` });
-    cg.appendChild(createSvgEl('rect', { x: -9.5, y: -9.5, width: 19, height: 19, fill: '#141414', rx: 2 }));
-    cg.appendChild(createSvgEl('polygon', { points: '0,-7.5 7.5,0 0,7.5 -7.5,0', fill: '#F3EAD8' }));
-    cg.appendChild(createSvgEl('polygon', { points: '0,-4.5 4.5,0 0,4.5 -4.5,0', fill: '#D68C2E' }));
-    cg.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 1.6, fill: '#141414' }));
+    cg.appendChild(createSvgEl('rect', { x: -7.5, y: -7.5, width: 15, height: 15, fill: '#141414', rx: 1.8 }));
+    cg.appendChild(createSvgEl('polygon', { points: '0,-6 6,0 0,6 -6,0', fill: '#F3EAD8' }));
+    cg.appendChild(createSvgEl('polygon', { points: '0,-3.5 3.5,0 0,3.5 -3.5,0', fill: '#D68C2E' }));
+    cg.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 1.3, fill: '#141414' }));
     frag.appendChild(cg);
   }
 
@@ -561,7 +521,7 @@ function buildPremierFrame() {
 }
 
 /* ============================================================================
- * Bespoke Weighted 3D Medallion Piece Artwork per Theme
+ * Bespoke Weighted 3D Medallion Piece Artwork per Theme (COW_RADIUS = 25.5)
  * ============================================================================ */
 
 function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } = {}) {
@@ -586,38 +546,37 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
         createSvgEl('circle', {
           cx,
           cy,
-          r: COW_RADIUS - 3.6,
+          r: COW_RADIUS - 4.0,
           fill: '#F4B400',
           stroke: '#111111',
-          'stroke-width': 1.1,
+          'stroke-width': 1.15,
         })
       );
-      // 4 crisp geometric cardinal ticks on the cobalt/gold ring
-      for (const [dx, dy] of [[0, -19.5], [19.5, 0], [0, 19.5], [-19.5, 0]]) {
-        frag.appendChild(createSvgEl('circle', { cx: cx + dx, cy: cy + dy, r: 1.4, fill: '#FFFFFF' }));
+      const tickR = COW_RADIUS - 3.6;
+      for (const [dx, dy] of [[0, -tickR], [tickR, 0], [0, tickR], [-tickR, 0]]) {
+        frag.appendChild(createSvgEl('circle', { cx: cx + dx, cy: cy + dy, r: 1.5, fill: '#FFFFFF' }));
       }
       frag.appendChild(
         createSvgEl('circle', {
           cx,
           cy,
-          r: COW_RADIUS - 6.6,
+          r: COW_RADIUS - 7.4,
           fill: 'url(#cow-light-grad)',
           stroke: '#111111',
           'stroke-width': 1.0,
         })
       );
-      // Crisp cobalt & gold center geometric diamond detail
       frag.appendChild(
         createSvgEl('polygon', {
-          points: `${cx},${cy - 7.2} ${cx + 7.2},${cy} ${cx},${cy + 7.2} ${cx - 7.2},${cy}`,
+          points: `${cx},${cy - 8.2} ${cx + 8.2},${cy} ${cx},${cy + 8.2} ${cx - 8.2},${cy}`,
           fill: '#0057B8',
           stroke: '#111111',
-          'stroke-width': 1.1,
+          'stroke-width': 1.15,
         })
       );
       frag.appendChild(
         createSvgEl('polygon', {
-          points: `${cx},${cy - 3.5} ${cx + 3.5},${cy} ${cx},${cy + 3.5} ${cx - 3.5},${cy}`,
+          points: `${cx},${cy - 4.0} ${cx + 4.0},${cy} ${cx},${cy + 4.0} ${cx - 4.0},${cy}`,
           fill: '#F4B400',
         })
       );
@@ -638,33 +597,32 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
         createSvgEl('circle', {
           cx,
           cy,
-          r: COW_RADIUS - 3.8,
+          r: COW_RADIUS - 4.2,
           fill: 'url(#cow-dark-grad)',
           stroke: '#F4B400',
-          'stroke-width': 1.2,
+          'stroke-width': 1.3,
         })
       );
       frag.appendChild(
         createSvgEl('path', {
-          d: `M ${cx - 11.5} ${cy - 7} A 13.5 13.5 0 0 1 ${cx + 5.5} ${cy - 12.2}`,
+          d: `M ${cx - 12.8} ${cy - 7.8} A 15 15 0 0 1 ${cx + 6.2} ${cy - 13.6}`,
           fill: 'none',
           stroke: 'rgba(255, 255, 255, 0.34)',
-          'stroke-width': 1.8,
+          'stroke-width': 1.9,
           'stroke-linecap': 'round',
         })
       );
-      // Ochre-gold geometric center detail
       frag.appendChild(
         createSvgEl('polygon', {
-          points: `${cx},${cy - 7.4} ${cx + 7.4},${cy} ${cx},${cy + 7.4} ${cx - 7.4},${cy}`,
+          points: `${cx},${cy - 8.4} ${cx + 8.4},${cy} ${cx},${cy + 8.4} ${cx - 8.4},${cy}`,
           fill: 'none',
           stroke: '#F4B400',
-          'stroke-width': 1.8,
+          'stroke-width': 1.9,
         })
       );
       frag.appendChild(
         createSvgEl('polygon', {
-          points: `${cx},${cy - 3.6} ${cx + 3.6},${cy} ${cx},${cy + 3.6} ${cx - 3.6},${cy}`,
+          points: `${cx},${cy - 4.0} ${cx + 4.0},${cy} ${cx},${cy + 4.0} ${cx - 4.0},${cy}`,
           fill: '#F4B400',
         })
       );
@@ -682,7 +640,7 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
           r: COW_RADIUS,
           fill: '#F2B705',
           stroke: '#4A3306',
-          'stroke-width': 1.3,
+          'stroke-width': 1.35,
           filter: `url(#${filterId})`,
         })
       );
@@ -690,42 +648,41 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
         createSvgEl('circle', {
           cx,
           cy,
-          r: COW_RADIUS - 3.0,
+          r: COW_RADIUS - 3.3,
           fill: 'url(#cow-light-grad)',
           stroke: 'rgba(255, 255, 255, 0.55)',
-          'stroke-width': 0.9,
+          'stroke-width': 0.95,
         })
       );
       frag.appendChild(
         createSvgEl('circle', {
           cx,
           cy,
-          r: 15.2,
+          r: 17.0,
           fill: 'none',
           stroke: 'rgba(138, 98, 28, 0.36)',
-          'stroke-width': 1.2,
+          'stroke-width': 1.25,
         })
       );
-      // Crisp black shield-stitch center detail
       frag.appendChild(
         createSvgEl('line', {
           x1: cx,
-          y1: cy - 8.5,
+          y1: cy - 9.4,
           x2: cx,
-          y2: cy + 8.5,
+          y2: cy + 9.4,
           stroke: '#111111',
-          'stroke-width': 1.9,
+          'stroke-width': 2.0,
           'stroke-linecap': 'round',
         })
       );
-      for (const dy of [-4.8, 0, 4.8]) {
+      for (const dy of [-5.4, 0, 5.4]) {
         frag.appendChild(
           createSvgEl('rect', {
-            x: cx - 5.2,
-            y: cy + dy - 1.35,
-            width: 10.4,
-            height: 2.7,
-            rx: 1.3,
+            x: cx - 5.8,
+            y: cy + dy - 1.45,
+            width: 11.6,
+            height: 2.9,
+            rx: 1.4,
             fill: '#111111',
           })
         );
@@ -747,20 +704,19 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
         createSvgEl('circle', {
           cx,
           cy,
-          r: COW_RADIUS - 1.8,
+          r: COW_RADIUS - 1.9,
           fill: 'url(#cow-dark-grad)',
         })
       );
-      // 12 tiny red, yellow, and white bead dots encircling the ebony medallion
       const beadColors = ['#C81D25', '#F2B705', '#FFFFFF'];
-      const beadRingR = COW_RADIUS - 3.6;
+      const beadRingR = COW_RADIUS - 4.0;
       for (let i = 0; i < 12; i += 1) {
         const ang = (Math.PI * 2 * i) / 12 - Math.PI / 2;
         frag.appendChild(
           createSvgEl('circle', {
             cx: (cx + Math.cos(ang) * beadRingR).toFixed(2),
             cy: (cy + Math.sin(ang) * beadRingR).toFixed(2),
-            r: 2.15,
+            r: 2.4,
             fill: beadColors[i % 3],
             stroke: '#09090B',
             'stroke-width': 0.55,
@@ -771,22 +727,22 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
         createSvgEl('circle', {
           cx,
           cy,
-          r: 12.8,
+          r: 14.2,
           fill: 'none',
           stroke: 'rgba(242, 183, 5, 0.42)',
-          'stroke-width': 1.2,
+          'stroke-width': 1.25,
         })
       );
       frag.appendChild(
         createSvgEl('path', {
-          d: `M ${cx - 9} ${cy - 5.5} A 10.5 10.5 0 0 1 ${cx + 4.5} ${cy - 9.5}`,
+          d: `M ${cx - 10} ${cy - 6.2} A 11.8 11.8 0 0 1 ${cx + 5} ${cy - 10.6}`,
           fill: 'none',
           stroke: 'rgba(255, 255, 255, 0.36)',
-          'stroke-width': 1.7,
+          'stroke-width': 1.8,
           'stroke-linecap': 'round',
         })
       );
-      frag.appendChild(createSvgEl('circle', { cx, cy, r: 3.1, fill: '#F2B705' }));
+      frag.appendChild(createSvgEl('circle', { cx, cy, r: 3.4, fill: '#F2B705' }));
     }
     return frag;
   }
@@ -807,42 +763,41 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
       createSvgEl('circle', {
         cx,
         cy,
-        r: COW_RADIUS - 2.3,
+        r: COW_RADIUS - 2.5,
         fill: 'url(#cow-light-grad)',
       })
     );
-    // Concentric black braid rings
     frag.appendChild(
       createSvgEl('circle', {
         cx,
         cy,
-        r: 16.4,
+        r: 18.2,
         fill: 'none',
         stroke: '#141414',
-        'stroke-width': 2.2,
+        'stroke-width': 2.4,
       })
     );
     frag.appendChild(
       createSvgEl('circle', {
         cx,
         cy,
-        r: 11.4,
+        r: 12.6,
         fill: 'none',
         stroke: '#141414',
-        'stroke-width': 1.5,
+        'stroke-width': 1.65,
       })
     );
     frag.appendChild(
       createSvgEl('circle', {
         cx,
         cy,
-        r: 6.4,
+        r: 7.1,
         fill: 'none',
         stroke: '#141414',
-        'stroke-width': 1.3,
+        'stroke-width': 1.4,
       })
     );
-    frag.appendChild(createSvgEl('circle', { cx, cy, r: 2.4, fill: '#141414' }));
+    frag.appendChild(createSvgEl('circle', { cx, cy, r: 2.7, fill: '#141414' }));
   } else {
     // Premier Open Dark: Glossy obsidian medallion trimmed with turquoise (#2A9D8F) and white bead dots
     frag.appendChild(
@@ -860,19 +815,18 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
       createSvgEl('circle', {
         cx,
         cy,
-        r: COW_RADIUS - 1.7,
+        r: COW_RADIUS - 1.9,
         fill: 'url(#cow-dark-grad)',
       })
     );
-    // 12 alternating turquoise & white bead dots around rim
-    const beadRingR = COW_RADIUS - 3.6;
+    const beadRingR = COW_RADIUS - 4.0;
     for (let i = 0; i < 12; i += 1) {
       const ang = (Math.PI * 2 * i) / 12 - Math.PI / 2;
       frag.appendChild(
         createSvgEl('circle', {
           cx: (cx + Math.cos(ang) * beadRingR).toFixed(2),
           cy: (cy + Math.sin(ang) * beadRingR).toFixed(2),
-          r: 2.15,
+          r: 2.4,
           fill: i % 2 === 0 ? '#2A9D8F' : '#FFFFFF',
           stroke: '#08090B',
           'stroke-width': 0.55,
@@ -883,18 +837,18 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
       createSvgEl('circle', {
         cx,
         cy,
-        r: 12.6,
+        r: 14.0,
         fill: 'none',
         stroke: 'rgba(42, 157, 143, 0.55)',
-        'stroke-width': 1.3,
+        'stroke-width': 1.35,
       })
     );
     frag.appendChild(
       createSvgEl('path', {
-        d: `M ${cx - 9} ${cy - 5.5} A 10.5 10.5 0 0 1 ${cx + 4.5} ${cy - 9.5}`,
+        d: `M ${cx - 10} ${cy - 6.2} A 11.8 11.8 0 0 1 ${cx + 5} ${cy - 10.6}`,
         fill: 'none',
         stroke: 'rgba(255, 255, 255, 0.36)',
-        'stroke-width': 1.7,
+        'stroke-width': 1.8,
         'stroke-linecap': 'round',
       })
     );
@@ -902,10 +856,10 @@ function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } =
       createSvgEl('circle', {
         cx,
         cy,
-        r: 3.4,
+        r: 3.7,
         fill: '#2A9D8F',
         stroke: '#FFFFFF',
-        'stroke-width': 0.9,
+        'stroke-width': 0.95,
       })
     );
   }
