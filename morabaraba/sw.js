@@ -4,7 +4,7 @@
  * resolving cache-busted URLs (?v=...) offline via { ignoreSearch: true }.
  */
 
-const CACHE_NAME = 'morabaraba-offline-v11';
+const CACHE_NAME = 'morabaraba-offline-v12';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,10 +15,10 @@ const PRECACHE_ASSETS = [
   './ai.js',
   './sound.js',
   './manifest.webmanifest',
-  './icons/apple-touch-icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/favicon-32.png',
+  './icons/apple-touch-icon-v2.png',
+  './icons/icon-192-v2.png',
+  './icons/icon-512-v2.png',
+  './icons/favicon-32-v2.png',
   './sounds/move.wav',
   './sounds/capture.wav',
 ];
