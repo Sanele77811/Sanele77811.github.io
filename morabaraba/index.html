@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <div class="tabletop-backdrop" aria-hidden="true"></div>
@@ -50,7 +50,6 @@
               Light
               <span class="role-badge" id="role-light" hidden>You</span>
             </span>
-            <span class="player-phase-tag" id="phase-tag-light">Placing</span>
           </div>
           <div class="player-counts">
             <span class="count-item" title="Cows left to place">
@@ -72,7 +71,6 @@
               Dark
               <span class="role-badge" id="role-dark" hidden>AI</span>
             </span>
-            <span class="player-phase-tag" id="phase-tag-dark">Placing</span>
           </div>
           <div class="player-counts">
             <span class="count-item" title="Cows left to place">
@@ -240,12 +238,9 @@
 
   <!-- Game Setup / Settings Modal (shown on launch & via top-right Settings gear) -->
   <div class="modal-backdrop" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
-    <div class="modal-card">
+    <div class="modal-card modal-card-setup">
       <div class="modal-header">
-        <div class="modal-heading">
-          <h2 class="modal-title" id="setup-modal-title">Morabaraba</h2>
-          <p class="modal-subtitle" id="setup-modal-subtitle">Choose your court, mode, and start playing</p>
-        </div>
+        <h2 class="modal-title" id="setup-modal-title">Morabaraba</h2>
         <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -255,8 +250,36 @@
       </div>
 
       <div class="setup-group">
-        <span class="setup-label">Court Theme</span>
-        <div class="seg-control seg-3 seg-themes" role="radiogroup" aria-label="Court theme">
+        <span class="setup-label">Mode</span>
+        <div class="seg-control seg-2" role="radiogroup" aria-label="Mode">
+          <button type="button" class="seg-btn" data-setup-mode="2p" aria-checked="false">2 Players</button>
+          <button type="button" class="seg-btn" data-setup-mode="ai" aria-checked="true">vs AI</button>
+        </div>
+      </div>
+
+      <div class="setup-ai-options" id="setup-ai-options">
+        <div class="setup-group">
+          <span class="setup-label">Difficulty</span>
+          <div class="seg-control seg-3" role="radiogroup" aria-label="Difficulty">
+            <button type="button" class="seg-btn" data-setup-diff="easy" aria-checked="false">Easy</button>
+            <button type="button" class="seg-btn" data-setup-diff="medium" aria-checked="true">Medium</button>
+            <button type="button" class="seg-btn" data-setup-diff="hard" aria-checked="false">Hard</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <span class="setup-label">Color</span>
+          <div class="seg-control seg-3" role="radiogroup" aria-label="Color">
+            <button type="button" class="seg-btn" data-setup-color="light" aria-checked="true">Light</button>
+            <button type="button" class="seg-btn" data-setup-color="random" aria-checked="false">Random</button>
+            <button type="button" class="seg-btn" data-setup-color="dark" aria-checked="false">Dark</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <span class="setup-label">Theme</span>
+        <div class="seg-control seg-3 seg-themes" role="radiogroup" aria-label="Theme">
           <button type="button" class="seg-btn seg-theme-btn" data-setup-theme="arena" aria-checked="true">
             <span class="theme-swatches" aria-hidden="true">
               <i style="background:#0057B8"></i>
@@ -284,37 +307,6 @@
             </span>
             <span class="theme-btn-name">Premier Open</span>
           </button>
-        </div>
-        <p class="setup-hint" id="setup-theme-hint">Grand Arena — bold geometric border, ivory plaster court &amp; enameled medallions.</p>
-      </div>
-
-      <div class="setup-group">
-        <span class="setup-label">Mode</span>
-        <div class="seg-control seg-2" role="radiogroup" aria-label="Game mode">
-          <button type="button" class="seg-btn" data-setup-mode="2p" aria-checked="false">2 Players</button>
-          <button type="button" class="seg-btn" data-setup-mode="ai" aria-checked="true">vs AI</button>
-        </div>
-      </div>
-
-      <div class="setup-ai-options" id="setup-ai-options">
-        <div class="setup-group">
-          <span class="setup-label">AI Difficulty</span>
-          <div class="seg-control seg-3" role="radiogroup" aria-label="AI difficulty">
-            <button type="button" class="seg-btn" data-setup-diff="easy" aria-checked="false">Easy</button>
-            <button type="button" class="seg-btn" data-setup-diff="medium" aria-checked="true">Medium</button>
-            <button type="button" class="seg-btn" data-setup-diff="hard" aria-checked="false">Hard</button>
-          </div>
-          <p class="setup-hint" id="setup-diff-hint">Tactical alpha-beta search (depth 2–3) — balanced challenge.</p>
-        </div>
-
-        <div class="setup-group">
-          <span class="setup-label">Your Color</span>
-          <div class="seg-control seg-3" role="radiogroup" aria-label="Your color">
-            <button type="button" class="seg-btn" data-setup-color="light" aria-checked="true">Light</button>
-            <button type="button" class="seg-btn" data-setup-color="random" aria-checked="false">Random</button>
-            <button type="button" class="seg-btn" data-setup-color="dark" aria-checked="false">Dark</button>
-          </div>
-          <p class="setup-hint" id="setup-color-hint">You play Light and place the first cow.</p>
         </div>
       </div>
 
@@ -349,6 +341,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=9"></script>
+  <script type="module" src="./app.js?v=10"></script>
 </body>
 </html>

@@ -28,7 +28,6 @@ const STORAGE_THEME_KEY = 'morabaraba_court_theme';
 const THEMES = Object.freeze({
   arena: Object.freeze({
     key: 'arena',
-    hint: 'Grand Arena — bold geometric border, ivory plaster court & enameled medallions.',
     metaColor: '#121622',
     boardStops: ['#faf5e8', '#f5efe0', '#e8dec6'],
     socketStops: ['#4d4840', '#22201d', '#0e0d0c'],
@@ -39,7 +38,6 @@ const THEMES = Object.freeze({
   }),
   masters: Object.freeze({
     key: 'masters',
-    hint: "Master's Cup — dark roasted wood, vibrant beaded frame & carved medallions.",
     metaColor: '#19120D',
     boardStops: ['#4e2e1b', '#3e2314', '#26140a'],
     socketStops: ['#5c3820', '#231208', '#0f0703'],
@@ -50,7 +48,6 @@ const THEMES = Object.freeze({
   }),
   premier: Object.freeze({
     key: 'premier',
-    hint: 'Premier Open — red-ochre clay court, cream braided frame & obsidian tokens.',
     metaColor: '#1A1412',
     boardStops: ['#b3442b', '#9e3822', '#782615'],
     socketStops: ['#7a2a17', '#4a170c', '#290b05'],
@@ -61,27 +58,9 @@ const THEMES = Object.freeze({
   }),
 });
 
-const PHASE_LABELS = {
-  placing: 'Placing',
-  moving: 'Moving',
-  flying: 'Flying',
-};
-
 const PLAYER_LABELS = {
   light: 'Light',
   dark: 'Dark',
-};
-
-const DIFF_HINTS = {
-  easy: 'Casual opponent — playful mix of random and basic mill moves.',
-  medium: 'Tactical alpha-beta search (depth 2–3) — balanced challenge.',
-  hard: 'Deep positional search (depth 4–5) for mills, forks, and traps.',
-};
-
-const COLOR_HINTS = {
-  light: 'You play Light and place the first cow.',
-  dark: 'You play Dark — AI (Light) moves first.',
-  random: 'Randomly assigns Light or Dark on every new game.',
 };
 
 const END_REASON_LABELS = {
@@ -1141,8 +1120,6 @@ class MorabarabaApp {
     this.elCardDark = document.getElementById('player-card-dark');
     this.elRoleLight = document.getElementById('role-light');
     this.elRoleDark = document.getElementById('role-dark');
-    this.elPhaseTagLight = document.getElementById('phase-tag-light');
-    this.elPhaseTagDark = document.getElementById('phase-tag-dark');
     this.elHandLight = document.getElementById('hand-light');
     this.elHandDark = document.getElementById('hand-dark');
     this.elBoardLight = document.getElementById('board-light');
@@ -1162,11 +1139,7 @@ class MorabarabaApp {
     // Setup modal DOM
     this.elSetupModal = document.getElementById('setup-modal');
     this.elSetupTitle = document.getElementById('setup-modal-title');
-    this.elSetupSubtitle = document.getElementById('setup-modal-subtitle');
-    this.elSetupThemeHint = document.getElementById('setup-theme-hint');
     this.elSetupAiOptions = document.getElementById('setup-ai-options');
-    this.elSetupDiffHint = document.getElementById('setup-diff-hint');
-    this.elSetupColorHint = document.getElementById('setup-color-hint');
     this.elSetupActions = document.getElementById('setup-modal-actions');
     this.elBtnSetupClose = document.getElementById('btn-setup-close');
     this.elBtnSetupCancel = document.getElementById('btn-setup-cancel');
@@ -1850,10 +1823,7 @@ class MorabarabaApp {
     this.draftDifficulty = this.aiDifficulty;
     this.draftColorPref = this.colorPreference;
 
-    this.elSetupTitle.textContent = isLaunch ? 'Morabaraba' : 'Game Setup';
-    this.elSetupSubtitle.textContent = isLaunch
-      ? 'Choose your court, mode, and start playing'
-      : 'Theme switches live · Start Game begins a new match';
+    this.elSetupTitle.textContent = isLaunch ? 'Morabaraba' : 'Setup';
     this.elBtnSetupClose.hidden = isLaunch;
     this.elBtnSetupCancel.hidden = isLaunch;
     this.elSetupActions.classList.toggle('is-single', isLaunch);
@@ -1876,10 +1846,7 @@ class MorabarabaApp {
       btn.setAttribute('aria-checked', String(btn.getAttribute('data-setup-color') === this.draftColorPref));
     });
 
-    this.elSetupThemeHint.textContent = this._getThemeConfig().hint;
     this.elSetupAiOptions.hidden = this.draftMode !== 'ai';
-    this.elSetupDiffHint.textContent = DIFF_HINTS[this.draftDifficulty];
-    this.elSetupColorHint.textContent = COLOR_HINTS[this.draftColorPref];
   }
 
   _syncSoundButton() {
@@ -2082,8 +2049,6 @@ class MorabarabaApp {
   _renderHud() {
     const { state } = this;
     const current = state.currentPlayer;
-    const lightPhase = getPlayerPhase(state, 'light');
-    const darkPhase = getPlayerPhase(state, 'dark');
     const isAiMode = this.mode === 'ai';
 
     this.elRoleLight.hidden = !isAiMode;
@@ -2100,9 +2065,6 @@ class MorabarabaApp {
     this.elHandDark.textContent = String(state.inHand.dark);
     this.elBoardLight.textContent = String(countBoardCows(state.board, 'light'));
     this.elBoardDark.textContent = String(countBoardCows(state.board, 'dark'));
-
-    this.elPhaseTagLight.textContent = PHASE_LABELS[lightPhase];
-    this.elPhaseTagDark.textContent = PHASE_LABELS[darkPhase];
 
     this.elCardLight.classList.toggle('is-active', state.status === 'playing' && current === 'light');
     this.elCardDark.classList.toggle('is-active', state.status === 'playing' && current === 'dark');
