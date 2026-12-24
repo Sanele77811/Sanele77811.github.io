@@ -1,160 +1,167 @@
 /* ==========================================================================
- * Theme Tokens — Royal Ebony & Gold (default), Warm Savanna, Emerald Club
+ * 3 South African Themes:
+ * 1. Mzansi Heritage (default) — Warm earth/terracotta, Ndebele motifs, kiaat wood
+ * 2. Township Street — Dark slate/concrete, chalk lines, river-stone & bottle-caps
+ * 3. Mzansi Gold — SA green-and-charcoal arena, metallic gold lines & SA accents
  * ========================================================================== */
 
 :root,
-[data-theme='ebony'] {
-  --bg-table-0: #1b1e27;
-  --bg-table-1: #101218;
-  --bg-table-2: #08090c;
-  --spotlight-color: rgba(226, 178, 84, 0.24);
-  --spotlight-outer: rgba(164, 114, 42, 0.07);
+[data-theme='heritage'] {
+  --bg-table-0: #361d13;
+  --bg-table-1: #1e100a;
+  --bg-table-2: #0f0805;
+  --spotlight-color: rgba(238, 178, 74, 0.27);
+  --spotlight-outer: rgba(196, 108, 48, 0.09);
 
-  --surface-panel: rgba(24, 27, 35, 0.88);
-  --surface-elevated: rgba(36, 40, 52, 0.94);
-  --surface-modal-top: #232630;
-  --surface-modal-bottom: #15171e;
-  --surface-seg-track: #0e1015;
-  --border-subtle: rgba(242, 214, 152, 0.12);
-  --border-strong: rgba(242, 214, 152, 0.24);
+  --surface-panel: rgba(34, 20, 14, 0.88);
+  --surface-elevated: rgba(52, 31, 22, 0.94);
+  --surface-modal-top: #301c13;
+  --surface-modal-bottom: #190e09;
+  --surface-seg-track: #120906;
+  --border-subtle: rgba(242, 198, 134, 0.14);
+  --border-strong: rgba(242, 198, 134, 0.28);
 
-  --text-primary: #f7f2e8;
-  --text-secondary: #b0b4be;
-  --text-muted: #7b808e;
+  --text-primary: #fbf3e6;
+  --text-secondary: #cbb198;
+  --text-muted: #937862;
 
-  --accent-primary: #e5b85c;
-  --accent-primary-glow: rgba(229, 184, 92, 0.48);
-  --accent-capture: #e35347;
+  --accent-primary: #ebb454;
+  --accent-primary-glow: rgba(235, 180, 84, 0.5);
+  --accent-capture: #e0523c;
   --accent-legal: #3cd495;
-  --accent-flying: #f6cf73;
+  --accent-flying: #ffd56e;
 
-  /* Layered carved ebony + metallic gold frame */
-  --frame-outer-0: #3d3326;
-  --frame-outer-1: #1f1a14;
-  --frame-outer-2: #0d0b09;
-  --frame-rim-highlight: rgba(236, 194, 108, 0.45);
-  --slab-trim-stroke: rgba(218, 173, 84, 0.42);
-  --slab-inlay-stroke: rgba(218, 173, 84, 0.16);
+  /* Layered hand-carved kiaat-wood frame */
+  --frame-outer-0: #6e4124;
+  --frame-outer-1: #3e2212;
+  --frame-outer-2: #1f1008;
+  --frame-rim-highlight: rgba(245, 204, 138, 0.42);
+  --slab-trim-stroke: rgba(226, 172, 92, 0.42);
+  --slab-inlay-stroke: rgba(226, 172, 92, 0.18);
 
-  /* Board etched/inlaid lines */
-  --line-groove: rgba(0, 0, 0, 0.72);
-  --line-main: #d8ae58;
-  --line-highlight: rgba(255, 232, 175, 0.32);
-  --socket-rim: rgba(226, 184, 98, 0.36);
-  --socket-pin: #c89f4e;
-  --target-placing-stroke: rgba(228, 188, 106, 0.42);
-  --target-placing-fill: rgba(228, 188, 106, 0.08);
+  /* Warm golden-ochre inlaid lines on dark kiaat */
+  --line-groove: rgba(8, 3, 1, 0.74);
+  --line-main: #dfa85a;
+  --line-highlight: rgba(255, 232, 184, 0.34);
+  --line-dasharray: none;
+  --socket-rim: rgba(232, 180, 98, 0.38);
+  --socket-pin: #d49c4e;
+  --target-placing-stroke: rgba(235, 184, 102, 0.46);
+  --target-placing-fill: rgba(235, 184, 102, 0.08);
 
-  /* Player swatches (Ivory/Gold vs Obsidian/Crimson) */
-  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef9 0%, #f1e3c9 56%, #c6aa7d 100%);
-  --swatch-light-rim: #dfb55c;
-  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #585d6a 0%, #20222b 48%, #090a0e 100%);
-  --swatch-dark-rim: #e45b4f;
+  /* Handcrafted ivory-bone vs burnished bronze-black swatches */
+  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef8 0%, #f3e4ca 56%, #cba978 100%);
+  --swatch-light-rim: #d6a256;
+  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #654b3c 0%, #261a14 48%, #0c0705 100%);
+  --swatch-dark-rim: #df9858;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-[data-theme='savanna'] {
-  --bg-table-0: #2a1e16;
-  --bg-table-1: #18110c;
-  --bg-table-2: #0d0906;
-  --spotlight-color: rgba(238, 166, 76, 0.25);
-  --spotlight-outer: rgba(182, 108, 38, 0.08);
+[data-theme='street'] {
+  --bg-table-0: #2a2b32;
+  --bg-table-1: #181a1f;
+  --bg-table-2: #0d0e11;
+  /* Warm sunset glow across dark concrete/slate */
+  --spotlight-color: rgba(245, 148, 78, 0.25);
+  --spotlight-outer: rgba(214, 92, 62, 0.08);
 
-  --surface-panel: rgba(34, 24, 18, 0.88);
-  --surface-elevated: rgba(50, 36, 26, 0.94);
-  --surface-modal-top: #2f2219;
-  --surface-modal-bottom: #1b130e;
-  --surface-seg-track: #140e0a;
-  --border-subtle: rgba(255, 222, 182, 0.12);
-  --border-strong: rgba(255, 222, 182, 0.24);
+  --surface-panel: rgba(28, 31, 37, 0.9);
+  --surface-elevated: rgba(42, 46, 55, 0.95);
+  --surface-modal-top: #262931;
+  --surface-modal-bottom: #16181d;
+  --surface-seg-track: #101115;
+  --border-subtle: rgba(238, 234, 224, 0.13);
+  --border-strong: rgba(238, 234, 224, 0.25);
 
-  --text-primary: #faf3e8;
-  --text-secondary: #bfa994;
-  --text-muted: #8b7664;
+  --text-primary: #f6f4ee;
+  --text-secondary: #b4b7be;
+  --text-muted: #7f848f;
 
-  --accent-primary: #ebb352;
-  --accent-primary-glow: rgba(235, 179, 82, 0.48);
-  --accent-capture: #e35d49;
-  --accent-legal: #36c98e;
-  --accent-flying: #ffd470;
+  --accent-primary: #f2a452;
+  --accent-primary-glow: rgba(242, 164, 82, 0.5);
+  --accent-capture: #e85543;
+  --accent-legal: #44d99b;
+  --accent-flying: #ffd072;
 
-  /* Carved acacia / walnut timber frame */
-  --frame-outer-0: #784c2b;
-  --frame-outer-1: #4c2d17;
-  --frame-outer-2: #2b180b;
-  --frame-rim-highlight: rgba(255, 226, 184, 0.32);
-  --slab-trim-stroke: rgba(255, 225, 184, 0.34);
-  --slab-inlay-stroke: rgba(62, 34, 15, 0.26);
+  /* Weathered concrete-curb slate frame */
+  --frame-outer-0: #555964;
+  --frame-outer-1: #30333b;
+  --frame-outer-2: #191b20;
+  --frame-rim-highlight: rgba(248, 220, 190, 0.3);
+  --slab-trim-stroke: rgba(238, 235, 226, 0.34);
+  --slab-inlay-stroke: rgba(238, 235, 226, 0.12);
 
-  /* Carved dark espresso wood grooves */
-  --line-groove: rgba(255, 232, 200, 0.26);
-  --line-main: #2c1b10;
-  --line-highlight: rgba(18, 9, 4, 0.35);
-  --socket-rim: rgba(255, 232, 200, 0.38);
-  --socket-pin: #6d4727;
-  --target-placing-stroke: rgba(44, 27, 16, 0.44);
-  --target-placing-fill: rgba(255, 249, 238, 0.1);
+  /* Crisp chalk-white board lines */
+  --line-groove: rgba(6, 7, 10, 0.68);
+  --line-main: #efede5;
+  --line-highlight: rgba(255, 255, 255, 0.45);
+  --line-dasharray: none;
+  --socket-rim: rgba(240, 238, 230, 0.42);
+  --socket-pin: #dbd8cd;
+  --target-placing-stroke: rgba(240, 238, 230, 0.48);
+  --target-placing-fill: rgba(245, 243, 236, 0.08);
 
-  /* Ivory/Bronze vs Obsidian/Silver */
-  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef8 0%, #f1e2c8 56%, #c8ad85 100%);
-  --swatch-light-rim: #7d5938;
-  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #545d6b 0%, #1e232c 48%, #0a0c10 100%);
-  --swatch-dark-rim: #dce4ee;
+  /* Polished river-stone vs vintage bottle-cap swatches */
+  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fcfbf6 0%, #e1ded4 56%, #b2aea1 100%);
+  --swatch-light-rim: #f4f1e8;
+  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #474f61 0%, #1d222c 48%, #0b0d12 100%);
+  --swatch-dark-rim: #ea9f42;
 }
 
-[data-theme='emerald'] {
-  --bg-table-0: #153129;
-  --bg-table-1: #0c1d18;
-  --bg-table-2: #06100d;
-  --spotlight-color: rgba(218, 182, 92, 0.22);
-  --spotlight-outer: rgba(42, 162, 118, 0.09);
+[data-theme='gold'] {
+  --bg-table-0: #103325;
+  --bg-table-1: #0b1b15;
+  --bg-table-2: #060d0a;
+  --spotlight-color: rgba(240, 194, 68, 0.25);
+  --spotlight-outer: rgba(0, 148, 90, 0.1);
 
-  --surface-panel: rgba(16, 36, 30, 0.88);
-  --surface-elevated: rgba(24, 52, 43, 0.94);
-  --surface-modal-top: #18342b;
-  --surface-modal-bottom: #0d1f19;
-  --surface-seg-track: #081511;
-  --border-subtle: rgba(226, 204, 146, 0.13);
-  --border-strong: rgba(226, 204, 146, 0.26);
+  --surface-panel: rgba(14, 34, 26, 0.89);
+  --surface-elevated: rgba(22, 50, 39, 0.94);
+  --surface-modal-top: #153327;
+  --surface-modal-bottom: #0b1c15;
+  --surface-seg-track: #07130e;
+  --border-subtle: rgba(240, 198, 86, 0.15);
+  --border-strong: rgba(240, 198, 86, 0.3);
 
-  --text-primary: #f5f3ea;
-  --text-secondary: #a1beb3;
-  --text-muted: #6e8d82;
+  --text-primary: #faf6eb;
+  --text-secondary: #a8c4b7;
+  --text-muted: #6f8f81;
 
-  --accent-primary: #e0bb62;
-  --accent-primary-glow: rgba(224, 187, 98, 0.48);
-  --accent-capture: #e85c4a;
-  --accent-legal: #5be8ab;
-  --accent-flying: #f4d27a;
+  --accent-primary: #f0c248;
+  --accent-primary-glow: rgba(240, 194, 72, 0.54);
+  --accent-capture: #e03c31;
+  --accent-legal: #36d68e;
+  --accent-flying: #ffd866;
 
-  /* Polished mahogany + antique brass frame */
-  --frame-outer-0: #663822;
-  --frame-outer-1: #3b1e11;
-  --frame-outer-2: #210f07;
-  --frame-rim-highlight: rgba(226, 190, 108, 0.42);
-  --slab-trim-stroke: rgba(216, 180, 96, 0.45);
-  --slab-inlay-stroke: rgba(216, 180, 96, 0.2);
+  /* Charcoal-ebony & championship gold arena frame */
+  --frame-outer-0: #3d3826;
+  --frame-outer-1: #1d211d;
+  --frame-outer-2: #0d110f;
+  --frame-rim-highlight: rgba(246, 206, 86, 0.5);
+  --slab-trim-stroke: rgba(236, 192, 74, 0.5);
+  --slab-inlay-stroke: rgba(0, 156, 94, 0.24);
 
-  /* Antique brass lines on emerald baize */
-  --line-groove: rgba(4, 18, 13, 0.65);
-  --line-main: #d8b560;
-  --line-highlight: rgba(255, 238, 188, 0.28);
-  --socket-rim: rgba(224, 190, 106, 0.42);
-  --socket-pin: #caa450;
-  --target-placing-stroke: rgba(228, 198, 122, 0.46);
-  --target-placing-fill: rgba(228, 198, 122, 0.09);
+  /* Subtle metallic gold lines on deep SA green-charcoal */
+  --line-groove: rgba(3, 12, 8, 0.72);
+  --line-main: #e6be52;
+  --line-highlight: rgba(255, 240, 178, 0.36);
+  --line-dasharray: none;
+  --socket-rim: rgba(238, 196, 78, 0.45);
+  --socket-pin: #dfb648;
+  --target-placing-stroke: rgba(240, 198, 84, 0.48);
+  --target-placing-fill: rgba(240, 198, 84, 0.08);
 
-  /* Pearl Ivory/Brass vs Jet Obsidian/Champagne */
-  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef9 0%, #efe5d0 56%, #c8b58e 100%);
-  --swatch-light-rim: #c9a148;
-  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #4d5862 0%, #192026 48%, #090c0e 100%);
-  --swatch-dark-rim: #dce5ed;
+  /* Crisp cream vs obsidian-gold swatches */
+  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef9 0%, #f4ead3 56%, #cfba8c 100%);
+  --swatch-light-rim: #e6be50;
+  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #4d515b 0%, #1b1e25 48%, #090a0d 100%);
+  --swatch-dark-rim: #f2ca58;
 }
 
 /* ==========================================================================
- * Base & Rich Tabletop Atmosphere
+ * Base, Textured Tabletop & Subtle Ndebele Border Motifs
  * ========================================================================== */
 
 *,
@@ -181,7 +188,6 @@ body {
   user-select: none;
 }
 
-/* Textured tabletop backdrop (warm studio vignette + fine organic grain) */
 .tabletop-backdrop {
   position: fixed;
   inset: 0;
@@ -189,30 +195,41 @@ body {
   pointer-events: none;
   background-color: var(--bg-table-2);
   background-image:
-    radial-gradient(ellipse 85% 68% at 50% 44%, var(--bg-table-0) 0%, var(--bg-table-1) 54%, var(--bg-table-2) 100%),
+    radial-gradient(ellipse 88% 70% at 50% 45%, var(--bg-table-0) 0%, var(--bg-table-1) 54%, var(--bg-table-2) 100%),
     repeating-linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 1px,
+      118deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
       transparent 1px,
       transparent 7px
     ),
     repeating-linear-gradient(
-      25deg,
-      rgba(0, 0, 0, 0.045) 0px,
-      rgba(0, 0, 0, 0.045) 1px,
+      26deg,
+      rgba(0, 0, 0, 0.048) 0px,
+      rgba(0, 0, 0, 0.048) 1px,
       transparent 1px,
       transparent 5px
     );
 }
 
-.victory-canvas {
+/* Ultra-subtle Ndebele-inspired geometric border motifs (~6% opacity) in Mzansi Heritage */
+.ndebele-frame {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 50;
+  z-index: 0;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+[data-theme='heritage'] .ndebele-frame {
+  opacity: 0.065;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cg fill='none' stroke='%23f4c878' stroke-width='1.5'%3E%3Cpath d='M0 32 L18 14 L36 32 L54 14 L72 32 L90 14 L96 20'/%3E%3Cpath d='M18 22 L26 30 L18 35 L10 30 Z M54 22 L62 30 L54 35 L46 30 Z M90 22 L96 28 L90 35 L82 30 Z'/%3E%3Cpath d='M0 8 H96 M0 35 H96' stroke-opacity='0.65'/%3E%3Cpath d='M36 4 L42 10 L36 16 L30 10 Z M72 4 L78 10 L72 16 L66 10 Z' stroke='%23e87d56'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cg fill='none' stroke='%23f4c878' stroke-width='1.5'%3E%3Cpath d='M0 4 L18 22 L36 4 L54 22 L72 4 L90 22 L96 16'/%3E%3Cpath d='M18 14 L26 6 L18 1 L10 6 Z M54 14 L62 6 L54 1 L46 6 Z M90 14 L96 8 L90 1 L82 6 Z'/%3E%3Cpath d='M0 28 H96 M0 1 H96' stroke-opacity='0.65'/%3E%3Cpath d='M36 20 L42 26 L36 32 L30 26 Z M72 20 L78 26 L72 32 L66 26 Z' stroke='%23e87d56'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat-x, repeat-x;
+  background-position: top center, bottom center;
+  background-size: 96px 36px, 96px 36px;
 }
 
 .app-shell {
@@ -286,7 +303,7 @@ body {
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 110ms ease;
 }
 
@@ -331,15 +348,15 @@ body {
   border-radius: 12px;
   background: var(--surface-panel);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
   min-width: 0;
 }
 
 .player-card.is-active {
-  background: linear-gradient(180deg, rgba(229, 184, 92, 0.16) 0%, var(--surface-elevated) 100%);
+  background: linear-gradient(180deg, rgba(235, 180, 84, 0.16) 0%, var(--surface-elevated) 100%);
   border-color: var(--accent-primary-glow);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), 0 0 16px rgba(229, 184, 92, 0.1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), 0 0 16px rgba(235, 180, 84, 0.1);
 }
 
 .player-card.is-winner {
@@ -364,6 +381,10 @@ body {
   background: var(--swatch-dark-bg);
   border: 2px solid var(--swatch-dark-rim);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme='street'] .swatch-dark {
+  border-style: dashed;
 }
 
 .player-meta {
@@ -410,7 +431,7 @@ body {
 }
 
 .role-badge.is-ai {
-  background: rgba(232, 179, 73, 0.2);
+  background: rgba(235, 180, 84, 0.2);
   color: #f4cd75;
 }
 
@@ -477,7 +498,7 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(227, 83, 71, 0.42);
+  box-shadow: 0 4px 14px rgba(224, 60, 49, 0.42);
   animation: pillPop 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -510,8 +531,8 @@ body {
 
 .board-spotlight {
   position: absolute;
-  width: min(115cqw, 115cqh, 620px);
-  height: min(115cqw, 115cqh, 620px);
+  width: min(116cqw, 116cqh, 628px);
+  height: min(116cqw, 116cqh, 628px);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
@@ -542,11 +563,11 @@ body {
     var(--frame-outer-2) 100%
   );
   box-shadow:
-    0 24px 48px rgba(0, 0, 0, 0.62),
-    0 8px 18px rgba(0, 0, 0, 0.45),
+    0 24px 48px rgba(0, 0, 0, 0.64),
+    0 8px 18px rgba(0, 0, 0, 0.46),
     0 0 0 1px rgba(255, 255, 255, 0.06),
     inset 0 1.5px 1px var(--frame-rim-highlight),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+    inset 0 -3px 6px rgba(0, 0, 0, 0.62);
   will-change: transform;
 }
 
@@ -566,7 +587,7 @@ body {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.52);
 }
 
 .fx-canvas {
@@ -623,15 +644,15 @@ body {
 
 .socket-pin {
   fill: var(--socket-pin);
-  opacity: 0.72;
+  opacity: 0.74;
 }
 
 /* Mill Beam Effect (animated bright golden sweep + luminous core) */
 .mill-beam-glow {
-  stroke: #ffcf56;
+  stroke: #ffd252;
   stroke-width: 13;
   stroke-linecap: round;
-  opacity: 0.78;
+  opacity: 0.8;
   stroke-dasharray: 520;
   stroke-dashoffset: 520;
   animation: millSweep 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards, millPulse 1.35s ease-in-out 340ms infinite;
@@ -647,12 +668,12 @@ body {
   animation: millSweep 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Last Moved/Placed Soft Glowing Ring */
+/* Last Moved/Placed Soft Warm Glowing Ring */
 .last-move-ring {
   fill: none;
   stroke: var(--accent-primary);
   stroke-width: 2.6;
-  opacity: 0.78;
+  opacity: 0.8;
   animation: lastMoveBreath 2.2s ease-in-out infinite;
 }
 
@@ -673,11 +694,11 @@ body {
   animation: landingRipple 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Captured Cow Fast Shrink-Out (SVG FX layer) */
+/* Captured Cow Fast Shrink-Pop Animation (SVG FX layer) */
 .captured-ghost {
   transform-box: fill-box;
   transform-origin: center;
-  animation: captureShrink 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: captureShrinkPop 230ms cubic-bezier(0.32, 0, 0.85, 0.45) forwards;
 }
 
 .capture-flash-ring {
@@ -749,7 +770,7 @@ body {
   stroke: var(--accent-flying);
   stroke-width: 2.4;
   stroke-dasharray: 7 5;
-  opacity: 0.75;
+  opacity: 0.78;
   transform-box: fill-box;
   transform-origin: center;
   animation: flyingAura 2.1s ease-in-out infinite;
@@ -883,7 +904,19 @@ body {
   -webkit-backdrop-filter: blur(8px);
 }
 
+/* Victory embers canvas renders behind the Game Over card inside gameover-modal */
+.victory-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
 .modal-card {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 368px;
   max-height: calc(100dvh - 32px);
@@ -1056,6 +1089,14 @@ body {
   gap: 14px;
 }
 
+[data-theme='gold'] .modal-card-gameover {
+  border-color: rgba(240, 194, 72, 0.45);
+  box-shadow:
+    0 28px 56px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(0, 153, 92, 0.18),
+    inset 0 1px 0 rgba(240, 194, 72, 0.25);
+}
+
 .gameover-eyebrow {
   font-size: 0.72rem;
   font-weight: 700;
@@ -1181,13 +1222,18 @@ body {
   }
 }
 
-@keyframes captureShrink {
+/* Crisp shrink-pop animation on captured cow */
+@keyframes captureShrinkPop {
   0% {
-    transform: scale(1.06);
+    transform: scale(1);
     opacity: 1;
   }
+  26% {
+    transform: scale(1.14);
+    opacity: 0.96;
+  }
   100% {
-    transform: scale(0.12);
+    transform: scale(0.1);
     opacity: 0;
   }
 }

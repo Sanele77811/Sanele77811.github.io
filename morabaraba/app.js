@@ -21,56 +21,65 @@ const COW_RADIUS = 23;
 const DRAG_THRESHOLD_PX = 6;
 const SNAP_RADIUS_SVG = 54;
 const AI_STEP_DELAY_MS = 400;
-const STORAGE_THEME_KEY = 'morabaraba_theme';
+const STORAGE_THEME_KEY = 'morabaraba_sa_theme';
 
 const THEMES = Object.freeze({
-  ebony: Object.freeze({
-    metaColor: '#0f1116',
-    boardStops: ['#2e2923', '#1f1b17', '#13110f'],
-    socketStops: ['#383026', '#15120f', '#080706'],
-    lightStops: ['#fffef9', '#f5e9d3', '#d9c195', '#ae8f60'],
-    darkStops: ['#5c606e', '#262933', '#13151c', '#08090d'],
-    lightRim: '#e2ba64',
-    lightRimOuter: '#5d4420',
-    lightGroove: 'rgba(138, 102, 50, 0.34)',
-    lightEmblem: '#8a6633',
-    darkRim: '#e45b4f',
-    darkRimOuter: '#3d100d',
-    darkGroove: 'rgba(245, 146, 136, 0.36)',
-    darkEmblem: '#f1887d',
-    sparkColors: ['#ffd66b', '#ff8c5a', '#fff4d2', '#e45b4f'],
+  heritage: Object.freeze({
+    hint: 'Mzansi Heritage — dark carved kiaat wood, warm earth, ivory & bronze.',
+    metaColor: '#140c08',
+    boardStops: ['#432818', '#2c190e', '#1a0e07'],
+    socketStops: ['#4e301d', '#1b0f08', '#0b0603'],
+    lightStops: ['#fffef8', '#f3e5cc', '#d4b98d', '#a88656'],
+    darkStops: ['#61493c', '#281c16', '#140d0a', '#090604'],
+    lightRim: '#d8a354',
+    lightRimOuter: '#5b3917',
+    lightGroove: 'rgba(130, 88, 38, 0.34)',
+    lightEmblem: '#7c5627',
+    darkRim: '#df9756',
+    darkRimOuter: '#3c1e0c',
+    darkGroove: 'rgba(235, 166, 102, 0.36)',
+    darkEmblem: '#efaf74',
+    darkBottleCap: false,
+    sparkColors: ['#ffd86b', '#e88b4b', '#fff3d2', '#d96043'],
+    victoryColors: ['#ffd86b', '#f2a84b', '#fff3d2', '#e0633c', '#d89b3c'],
   }),
-  savanna: Object.freeze({
-    metaColor: '#18110c',
-    boardStops: ['#d3a46d', '#b9834b', '#966232'],
-    socketStops: ['#6d4827', '#352010', '#1d1007'],
-    lightStops: ['#fffef8', '#f3e4cc', '#d6bc93', '#ad8f65'],
-    darkStops: ['#565f6d', '#222730', '#11141a', '#080a0d'],
-    lightRim: '#7a5635',
-    lightRimOuter: '#3c2614',
-    lightGroove: 'rgba(116, 82, 50, 0.32)',
-    lightEmblem: '#7c5837',
-    darkRim: '#dce5ef',
-    darkRimOuter: '#141920',
-    darkGroove: 'rgba(220, 230, 242, 0.34)',
-    darkEmblem: '#cdd8e6',
-    sparkColors: ['#ffd46b', '#f29f4b', '#fff2cc', '#e35d49'],
+  street: Object.freeze({
+    hint: 'Township Street — weathered slate, chalk lines, river stones & bottle caps.',
+    metaColor: '#121317',
+    boardStops: ['#383c44', '#292c33', '#1c1e24'],
+    socketStops: ['#464a54', '#1f2127', '#101115'],
+    lightStops: ['#fcfbf6', '#e2dfd4', '#b5b0a2', '#8e8a7e'],
+    darkStops: ['#485163', '#1f242f', '#101319', '#08090d'],
+    lightRim: '#f2efe6',
+    lightRimOuter: '#5a5c62',
+    lightGroove: 'rgba(84, 88, 96, 0.28)',
+    lightEmblem: '#4f545e',
+    darkRim: '#eb9f40',
+    darkRimOuter: '#522c0c',
+    darkGroove: 'rgba(244, 186, 106, 0.38)',
+    darkEmblem: '#f6cf7c',
+    darkBottleCap: true,
+    sparkColors: ['#ffb959', '#f6f3ea', '#f06c4e', '#ffd978'],
+    victoryColors: ['#ffb959', '#f6f3ea', '#f06c4e', '#ffd978', '#e88a3c'],
   }),
-  emerald: Object.freeze({
-    metaColor: '#0c1d18',
-    boardStops: ['#1f5a47', '#154133', '#0c2920'],
-    socketStops: ['#2b6652', '#0d2b21', '#061711'],
-    lightStops: ['#fffef9', '#f2e8d4', '#d4c19a', '#ab9264'],
-    darkStops: ['#505c66', '#1c242b', '#0f1419', '#070a0c'],
-    lightRim: '#cfa74e',
-    lightRimOuter: '#4c3812',
-    lightGroove: 'rgba(138, 108, 46, 0.34)',
-    lightEmblem: '#8c6d2c',
-    darkRim: '#dce5ed',
-    darkRimOuter: '#0e151a',
-    darkGroove: 'rgba(220, 232, 240, 0.34)',
-    darkEmblem: '#d4e0ea',
-    sparkColors: ['#f7d574', '#69ebb4', '#fff5d6', '#e86852'],
+  gold: Object.freeze({
+    hint: 'Mzansi Gold — SA green & charcoal arena, metallic gold, cream & obsidian.',
+    metaColor: '#0b1b15',
+    boardStops: ['#163b2d', '#0f281e', '#091812'],
+    socketStops: ['#20523e', '#0b2118', '#05110c'],
+    lightStops: ['#fffef9', '#f5ebd6', '#d6c192', '#aa905c'],
+    darkStops: ['#4e525c', '#1c1f26', '#0e1015', '#07080a'],
+    lightRim: '#e6be52',
+    lightRimOuter: '#544010',
+    lightGroove: 'rgba(130, 104, 34, 0.34)',
+    lightEmblem: '#68551f',
+    darkRim: '#f2ca58',
+    darkRimOuter: '#3c2e0a',
+    darkGroove: 'rgba(244, 206, 100, 0.36)',
+    darkEmblem: '#f4ce64',
+    darkBottleCap: false,
+    sparkColors: ['#f4c430', '#00a862', '#e03c31', '#fff4cc'],
+    victoryColors: ['#f4c430', '#00a862', '#e03c31', '#fff4cc', '#ffd65c'],
   }),
 });
 
@@ -123,8 +132,9 @@ function createSvgEl(tag, attrs = {}) {
 }
 
 /**
- * Builds a weighted 3D-style Morabaraba cow token with layered dome highlights,
- * crisp metallic rim, directional shadow, and an etched minimal cow-horn emblem.
+ * Builds a weighted 3D Morabaraba medallion with layered dome highlights,
+ * metallic/carved rim (or crimped vintage bottle-cap rim in Township Street),
+ * directional shadow, and a minimal engraved Nguni cow-horn emblem.
  */
 function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' } = {}) {
   const frag = document.createDocumentFragment();
@@ -133,8 +143,9 @@ function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' 
   const rimOuter = isLight ? themeConfig.lightRimOuter : themeConfig.darkRimOuter;
   const grooveColor = isLight ? themeConfig.lightGroove : themeConfig.darkGroove;
   const emblemColor = isLight ? themeConfig.lightEmblem : themeConfig.darkEmblem;
+  const isBottleCap = !isLight && themeConfig.darkBottleCap;
 
-  // 1. Metallic bezel base with directional shadow
+  // 1. Base metallic/carved rim with directional drop shadow
   frag.appendChild(
     createSvgEl('circle', {
       cx,
@@ -142,19 +153,35 @@ function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' 
       r: COW_RADIUS,
       fill: rimColor,
       stroke: rimOuter,
-      'stroke-width': 1.15,
+      'stroke-width': 1.2,
       filter: `url(#${filterId})`,
     })
   );
+
+  // Subtle crimped crown teeth for Township Street vintage bottle-cap pieces
+  if (isBottleCap) {
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: COW_RADIUS + 0.5,
+        fill: 'none',
+        stroke: rimColor,
+        'stroke-width': 2.6,
+        'stroke-dasharray': '2.4 4.8',
+        'stroke-linecap': 'round',
+      })
+    );
+  }
 
   // 2. Weighted 3D domed center disc
   frag.appendChild(
     createSvgEl('circle', {
       cx,
       cy,
-      r: COW_RADIUS - 2.6,
+      r: COW_RADIUS - 2.7,
       fill: isLight ? 'url(#cow-light-grad)' : 'url(#cow-dark-grad)',
-      stroke: isLight ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.16)',
+      stroke: isLight ? 'rgba(255, 255, 255, 0.48)' : 'rgba(255, 255, 255, 0.16)',
       'stroke-width': 0.9,
     })
   );
@@ -171,7 +198,7 @@ function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' 
     })
   );
 
-  // 4. Top-left curved specular rim sheen
+  // 4. Top-left curved specular sheen catching the spotlight
   frag.appendChild(
     createSvgEl('path', {
       d: `M ${cx - 12.2} ${cy - 7.5} A 14.5 14.5 0 0 1 ${cx + 6.2} ${cy - 13.0}`,
@@ -182,22 +209,22 @@ function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' 
     })
   );
 
-  // 5. Minimal geometric Nguni cow-horn & diamond emblem etched in center
+  // 5. Minimal engraved Nguni cow-horn & diamond emblem in center
   frag.appendChild(
     createSvgEl('path', {
-      d: `M ${cx - 6.8} ${cy - 4.2} C ${cx - 5.2} ${cy + 1.8}, ${cx + 5.2} ${cy + 1.8}, ${cx + 6.8} ${cy - 4.2}`,
+      d: `M ${cx - 7.4} ${cy - 4.8} C ${cx - 5.6} ${cy + 2.0}, ${cx + 5.6} ${cy + 2.0}, ${cx + 7.4} ${cy - 4.8}`,
       fill: 'none',
       stroke: emblemColor,
-      'stroke-width': 1.75,
+      'stroke-width': 1.85,
       'stroke-linecap': 'round',
-      opacity: isLight ? 0.85 : 0.92,
+      opacity: isLight ? 0.86 : 0.94,
     })
   );
   frag.appendChild(
     createSvgEl('path', {
-      d: `M ${cx} ${cy + 1.9} L ${cx + 2.3} ${cy + 4.4} L ${cx} ${cy + 6.9} L ${cx - 2.3} ${cy + 4.4} Z`,
+      d: `M ${cx} ${cy + 2.0} L ${cx + 2.3} ${cy + 4.5} L ${cx} ${cy + 7.0} L ${cx - 2.3} ${cy + 4.5} Z`,
       fill: emblemColor,
-      opacity: isLight ? 0.78 : 0.88,
+      opacity: isLight ? 0.8 : 0.9,
     })
   );
 
@@ -206,7 +233,7 @@ function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' 
 
 /**
  * Lightweight 60fps Canvas particle controller for board capture/mill sparks
- * and full-viewport victory golden confetti. Auto-sleeps when idle.
+ * and victory confetti embers behind the Game Over card. Auto-sleeps when idle.
  */
 class ParticleSystem {
   constructor(boardCanvas, victoryCanvas) {
@@ -259,7 +286,6 @@ class ParticleSystem {
         life: 0,
         maxLife: 0.28 + Math.random() * 0.22,
         color: colors[i % colors.length],
-        glow: i % 3 === 0,
       });
     }
     this._ensureRunning();
@@ -272,7 +298,7 @@ class ParticleSystem {
 
     const p0 = nodeCoords(mill[0]);
     const p2 = nodeCoords(mill[2]);
-    const count = 12;
+    const count = 13;
     for (let i = 0; i < count; i += 1) {
       const t = i / (count - 1);
       const sx = p0.cx + (p2.cx - p0.cx) * t;
@@ -284,42 +310,44 @@ class ParticleSystem {
         y: (sy / 600) * dims.h,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 12,
-        size: 1.6 + Math.random() * 2.1,
+        size: 1.7 + Math.random() * 2.2,
         life: 0,
         maxLife: 0.34 + Math.random() * 0.22,
         color: colors[i % colors.length],
-        glow: true,
       });
     }
     this._ensureRunning();
   }
 
-  spawnVictoryConfetti() {
+  spawnVictoryConfetti(colors) {
     if (this.reducedMotion || !this.victoryCanvas) return;
     const dims = this._syncCanvasSize(this.victoryCanvas, this.victoryCtx);
     if (!dims) return;
 
-    const palette = ['#ffd86b', '#f2b84b', '#fff5d6', '#e89b3c', '#ffefba', '#d9912b'];
+    const palette =
+      colors && colors.length > 0
+        ? colors
+        : ['#ffd86b', '#f2b84b', '#fff5d6', '#e89b3c', '#00a862', '#e03c31'];
     const cx = dims.w * 0.5;
-    const cy = dims.h * 0.36;
+    const cy = dims.h * 0.45;
 
-    for (let i = 0; i < 88; i += 1) {
-      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.45;
-      const speed = 130 + Math.random() * 290;
+    for (let i = 0; i < 92; i += 1) {
+      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.65;
+      const speed = 140 + Math.random() * 290;
       this.victoryParticles.push({
-        x: cx + (Math.random() - 0.5) * dims.w * 0.32,
-        y: cy + (Math.random() - 0.5) * 40,
+        x: cx + (Math.random() - 0.5) * dims.w * 0.36,
+        y: cy + (Math.random() - 0.5) * 60,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 60,
-        w: 4.5 + Math.random() * 5,
-        h: 2.8 + Math.random() * 3.5,
+        vy: Math.sin(angle) * speed - 75,
+        w: 4.8 + Math.random() * 5,
+        h: 3.0 + Math.random() * 3.5,
         rot: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 9,
         wobble: Math.random() * Math.PI * 2,
         life: 0,
-        maxLife: 1.7 + Math.random() * 1.1,
+        maxLife: 1.6 + Math.random() * 1.0,
         color: palette[i % palette.length],
-        isEmber: i % 4 === 0,
+        isEmber: i % 3 === 0,
       });
     }
     this._ensureRunning();
@@ -350,7 +378,6 @@ class ParticleSystem {
     const dt = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
 
-    // 1. Update & render board sparks
     if (this.boardCtx && this.boardCanvas) {
       const dims = this._syncCanvasSize(this.boardCanvas, this.boardCtx);
       if (dims) {
@@ -380,7 +407,6 @@ class ParticleSystem {
       }
     }
 
-    // 2. Update & render victory confetti / embers
     if (this.victoryCtx && this.victoryCanvas) {
       const dims = this._syncCanvasSize(this.victoryCanvas, this.victoryCtx);
       if (dims) {
@@ -394,22 +420,22 @@ class ParticleSystem {
             continue;
           }
           p.vx *= airDrag;
-          p.vy = p.vy * airDrag + 290 * dt;
+          p.vy = p.vy * airDrag + 275 * dt;
           p.wobble += 6 * dt;
           p.x += (p.vx + Math.sin(p.wobble) * 24) * dt;
           p.y += p.vy * dt;
           p.rot += p.vRot * dt;
 
           const remain = 1 - p.life / p.maxLife;
-          const alpha = remain < 0.3 ? remain / 0.3 : 1;
+          const alpha = remain < 0.32 ? remain / 0.32 : 1;
           this.victoryCtx.save();
-          this.victoryCtx.globalAlpha = alpha * 0.94;
+          this.victoryCtx.globalAlpha = alpha * 0.92;
           this.victoryCtx.translate(p.x, p.y);
           this.victoryCtx.rotate(p.rot);
           this.victoryCtx.fillStyle = p.color;
           if (p.isEmber) {
             this.victoryCtx.beginPath();
-            this.victoryCtx.arc(0, 0, p.h * 0.7, 0, Math.PI * 2);
+            this.victoryCtx.arc(0, 0, p.h * 0.72, 0, Math.PI * 2);
             this.victoryCtx.fill();
           } else {
             this.victoryCtx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
@@ -430,7 +456,7 @@ class ParticleSystem {
 
 class MorabarabaApp {
   constructor() {
-    // Theme configuration (persisted in localStorage, Royal Ebony default)
+    // Theme configuration (persisted in localStorage, Mzansi Heritage default)
     this.theme = this._readSavedTheme();
 
     // Game mode configuration (defaults shown in initial Setup modal)
@@ -494,6 +520,7 @@ class MorabarabaApp {
     this.elSetupModal = document.getElementById('setup-modal');
     this.elSetupTitle = document.getElementById('setup-modal-title');
     this.elSetupSubtitle = document.getElementById('setup-modal-subtitle');
+    this.elSetupThemeHint = document.getElementById('setup-theme-hint');
     this.elSetupAiOptions = document.getElementById('setup-ai-options');
     this.elSetupDiffHint = document.getElementById('setup-diff-hint');
     this.elSetupColorHint = document.getElementById('setup-color-hint');
@@ -549,11 +576,11 @@ class MorabarabaApp {
     } catch {
       // Ignore storage errors
     }
-    return 'ebony';
+    return 'heritage';
   }
 
   _applyTheme(themeKey, { persist = true, skipRender = false } = {}) {
-    const key = THEMES[themeKey] ? themeKey : 'ebony';
+    const key = THEMES[themeKey] ? themeKey : 'heritage';
     const cfg = THEMES[key];
     this.theme = key;
 
@@ -562,7 +589,6 @@ class MorabarabaApp {
       this.elMetaThemeColor.setAttribute('content', cfg.metaColor);
     }
 
-    // Sync SVG gradient stops directly for 100% consistent iOS WebKit rendering
     const setStops = (prefix, stops) => {
       for (let i = 0; i < stops.length; i += 1) {
         const el = document.getElementById(`${prefix}-${i}`);
@@ -588,7 +614,7 @@ class MorabarabaApp {
   }
 
   _getThemeConfig() {
-    return THEMES[this.theme] || THEMES.ebony;
+    return THEMES[this.theme] || THEMES.heritage;
   }
 
   _isAiTurn(state = this.state) {
@@ -628,7 +654,7 @@ class MorabarabaApp {
   }
 
   _buildStaticBoard() {
-    // 1. Layered inlaid / carved board lines
+    // 1. Layered inlaid / chalk board lines
     for (const [a, b] of EDGES) {
       const p1 = nodeCoords(a);
       const p2 = nodeCoords(b);
@@ -662,7 +688,7 @@ class MorabarabaApp {
       );
     }
 
-    // 2. 24 Recessed intersection sockets
+    // 2. 24 Subtle recessed intersection sockets
     for (let i = 0; i < NODES.length; i += 1) {
       const { cx, cy } = nodeCoords(i);
       const socket = createSvgEl('g', { class: 'node-socket' });
@@ -712,7 +738,7 @@ class MorabarabaApp {
     const { cx, cy } = nodeCoords(targetNodeId);
     const themeCfg = this._getThemeConfig();
 
-    // 1. Subtle 2–3px board shake (re-triggered cleanly for sequential double captures)
+    // 1. Subtle 2–3px board shake (re-triggered cleanly on sequential double captures)
     this.elBoardFrame.classList.remove('is-shaking', 'is-shaking-hard');
     void this.elBoardFrame.offsetWidth;
     const shakeClass = isSecondCapture ? 'is-shaking-hard' : 'is-shaking';
@@ -723,7 +749,7 @@ class MorabarabaApp {
       this.shakeTimerId = null;
     }, 270);
 
-    // 2. Fast shrink-out animation on the captured cow + impact flash ring
+    // 2. Fast shrink-pop animation on the captured cow + impact flash ring
     const flash = createSvgEl('circle', {
       cx,
       cy,
@@ -739,7 +765,7 @@ class MorabarabaApp {
       ghost.remove();
     }, 280);
 
-    // 3. 60fps Canvas spark burst
+    // 3. Quick 60fps spark burst synced with capture sound
     this.fx.spawnBoardBurst(
       cx,
       cy,
@@ -1093,7 +1119,7 @@ class MorabarabaApp {
       if (e.key === 'Escape' && !this.elSetupModal.hidden) closeIfAllowed();
     });
 
-    // Live-preview and persist Board Theme selection immediately
+    // Live-preview and persist South African theme selection immediately
     this.elSetupModal.querySelectorAll('[data-setup-theme]').forEach((btn) => {
       btn.addEventListener('click', () => {
         sound.unlock();
@@ -1195,6 +1221,7 @@ class MorabarabaApp {
       btn.setAttribute('aria-checked', String(btn.getAttribute('data-setup-color') === this.draftColorPref));
     });
 
+    this.elSetupThemeHint.textContent = this._getThemeConfig().hint;
     this.elSetupAiOptions.hidden = this.draftMode !== 'ai';
     this.elSetupDiffHint.textContent = DIFF_HINTS[this.draftDifficulty];
     this.elSetupColorHint.textContent = COLOR_HINTS[this.draftColorPref];
@@ -1261,6 +1288,7 @@ class MorabarabaApp {
     const actor = prev.currentPlayer;
     const isHumanActor = this.mode === '2p' || actor === this.humanColor;
     const capturedOwner = move.type === 'capture' ? prev.board[move.target] : null;
+    const themeCfg = this._getThemeConfig();
 
     if (isHumanActor) {
       this.undoSnapshot = prev;
@@ -1283,7 +1311,6 @@ class MorabarabaApp {
       this._spawnLandingPulse(move.to);
       if (next.pendingCaptures > 0) {
         sound.playMill(next.pendingCaptures);
-        const themeCfg = this._getThemeConfig();
         for (const mill of next.formedMills) {
           this.fx.spawnMillSparkles(mill, themeCfg.sparkColors);
         }
@@ -1297,12 +1324,15 @@ class MorabarabaApp {
     if (next.status !== 'playing') {
       this.gameOverDismissed = false;
       sound.playGameOver(next.status === 'draw');
-      if (next.status === 'won') {
-        this.fx.spawnVictoryConfetti();
-      }
     }
 
+    // Render first so Game Over overlay & victory canvas are visible before spawning confetti behind the card
     this.render();
+
+    if (next.status === 'won') {
+      this.fx.spawnVictoryConfetti(themeCfg.victoryColors);
+    }
+
     this._maybeScheduleAiTurn();
   }
 
@@ -1625,7 +1655,7 @@ class MorabarabaApp {
       }
     }
 
-    // 5. Render weighted 3D engraved cows + Flying aura & state halos
+    // 5. Render weighted 3D Nguni-emblem cows + Flying aura & state halos
     const opponent = getOpponent(current);
 
     for (let i = 0; i < state.board.length; i += 1) {
@@ -1655,7 +1685,7 @@ class MorabarabaApp {
         }`,
       });
 
-      // Gentle pulsing Flying aura around a player's 3 cows in Flying phase
+      // Soft pulsing gold Flying aura around a player's 3 cows in Flying phase
       if (isOwnerFlying && !isCapturable && !isSelected) {
         g.appendChild(
           createSvgEl('circle', {

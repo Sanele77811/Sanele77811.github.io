@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="ebony">
+<html lang="en" data-theme="heritage">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1116" id="meta-theme-color" />
+  <meta name="theme-color" content="#140c08" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,11 +22,11 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div class="tabletop-backdrop" aria-hidden="true"></div>
-  <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
+  <div class="ndebele-frame" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="app-header">
@@ -119,62 +119,62 @@
           aria-label="24-node Morabaraba board"
         >
           <defs>
-            <!-- Theme-synced board slab surface gradient -->
+            <!-- Theme-synced board slab surface gradient (defaults to Mzansi Heritage carved kiaat) -->
             <radialGradient id="board-surface" cx="46%" cy="40%" r="74%">
-              <stop id="grad-board-0" offset="0%" stop-color="#2c2722" />
-              <stop id="grad-board-1" offset="58%" stop-color="#1e1a17" />
-              <stop id="grad-board-2" offset="100%" stop-color="#131110" />
+              <stop id="grad-board-0" offset="0%" stop-color="#432818" />
+              <stop id="grad-board-1" offset="58%" stop-color="#2c190e" />
+              <stop id="grad-board-2" offset="100%" stop-color="#1a0e07" />
             </radialGradient>
 
-            <!-- Subtle organic carved grain texture -->
+            <!-- Subtle organic carved kiaat / stone texture -->
             <pattern id="board-grain" width="140" height="52" patternUnits="userSpaceOnUse">
               <path
                 d="M0 9 Q 35 5, 70 10 T 140 9 M0 25 Q 40 29, 80 23 T 140 26 M0 42 Q 32 37, 72 43 T 140 41"
                 fill="none"
                 stroke="#000000"
                 stroke-width="1.25"
-                stroke-opacity="0.14"
+                stroke-opacity="0.16"
               />
               <path
                 d="M0 17 Q 45 20, 90 16 T 140 18 M0 34 Q 38 31, 76 35 T 140 33"
                 fill="none"
                 stroke="#ffffff"
                 stroke-width="0.85"
-                stroke-opacity="0.06"
+                stroke-opacity="0.055"
               />
             </pattern>
 
             <!-- Recessed intersection socket gradient -->
             <radialGradient id="socket-grad" cx="62%" cy="64%" r="65%">
-              <stop id="grad-socket-0" offset="0%" stop-color="#362e24" />
-              <stop id="grad-socket-1" offset="65%" stop-color="#14110e" />
-              <stop id="grad-socket-2" offset="100%" stop-color="#090706" />
+              <stop id="grad-socket-0" offset="0%" stop-color="#4e301d" />
+              <stop id="grad-socket-1" offset="65%" stop-color="#1b0f08" />
+              <stop id="grad-socket-2" offset="100%" stop-color="#0b0603" />
             </radialGradient>
 
             <!-- Weighted 3D Light cow dome gradient -->
             <radialGradient id="cow-light-grad" cx="33%" cy="28%" r="72%">
-              <stop id="grad-light-0" offset="0%" stop-color="#fffef9" />
-              <stop id="grad-light-1" offset="44%" stop-color="#f4e8d2" />
-              <stop id="grad-light-2" offset="80%" stop-color="#d8c096" />
-              <stop id="grad-light-3" offset="100%" stop-color="#ae9063" />
+              <stop id="grad-light-0" offset="0%" stop-color="#fffef8" />
+              <stop id="grad-light-1" offset="44%" stop-color="#f3e5cc" />
+              <stop id="grad-light-2" offset="80%" stop-color="#d4b98d" />
+              <stop id="grad-light-3" offset="100%" stop-color="#a88656" />
             </radialGradient>
 
             <!-- Weighted 3D Dark cow dome gradient -->
             <radialGradient id="cow-dark-grad" cx="33%" cy="27%" r="72%">
-              <stop id="grad-dark-0" offset="0%" stop-color="#5a5f6c" />
-              <stop id="grad-dark-1" offset="38%" stop-color="#252831" />
-              <stop id="grad-dark-2" offset="78%" stop-color="#12141a" />
-              <stop id="grad-dark-3" offset="100%" stop-color="#08090c" />
+              <stop id="grad-dark-0" offset="0%" stop-color="#61493c" />
+              <stop id="grad-dark-1" offset="38%" stop-color="#281c16" />
+              <stop id="grad-dark-2" offset="78%" stop-color="#140d0a" />
+              <stop id="grad-dark-3" offset="100%" stop-color="#090604" />
             </radialGradient>
 
-            <!-- Directional shadow for seated weighted pieces -->
+            <!-- Directional shadow for seated weighted medallions -->
             <filter id="piece-shadow" x="-35%" y="-35%" width="175%" height="175%">
-              <feDropShadow dx="1.2" dy="4.2" stdDeviation="3.4" flood-color="#070503" flood-opacity="0.56" />
+              <feDropShadow dx="1.2" dy="4.2" stdDeviation="3.4" flood-color="#070402" flood-opacity="0.58" />
             </filter>
 
             <!-- Expanded directional shadow when a piece is picked up / dragged -->
             <filter id="drag-shadow" x="-60%" y="-60%" width="220%" height="220%">
-              <feDropShadow dx="3.5" dy="16" stdDeviation="9.5" flood-color="#040302" flood-opacity="0.66" />
+              <feDropShadow dx="3.5" dy="16" stdDeviation="9.5" flood-color="#040201" flood-opacity="0.68" />
             </filter>
 
             <!-- Luminous golden bloom for formed mill beams -->
@@ -187,7 +187,7 @@
             </filter>
           </defs>
 
-          <!-- Board slab with layered recessed edge -->
+          <!-- Board slab with layered carved edge -->
           <rect x="10" y="10" width="580" height="580" rx="22" fill="url(#board-surface)" />
           <rect x="10" y="10" width="580" height="580" rx="22" fill="url(#board-grain)" />
           <rect x="12" y="12" width="576" height="576" rx="20" class="board-slab-trim" />
@@ -234,7 +234,7 @@
       <div class="modal-header">
         <div class="modal-heading">
           <h2 class="modal-title" id="setup-modal-title">Morabaraba</h2>
-          <p class="modal-subtitle" id="setup-modal-subtitle">Choose your mode and start playing</p>
+          <p class="modal-subtitle" id="setup-modal-subtitle">Choose your theme, mode, and start playing</p>
         </div>
         <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -245,12 +245,13 @@
       </div>
 
       <div class="setup-group">
-        <span class="setup-label">Board Theme</span>
+        <span class="setup-label">Theme</span>
         <div class="seg-control seg-3" role="radiogroup" aria-label="Board theme">
-          <button type="button" class="seg-btn" data-setup-theme="ebony" aria-checked="true">Royal Ebony</button>
-          <button type="button" class="seg-btn" data-setup-theme="savanna" aria-checked="false">Savanna</button>
-          <button type="button" class="seg-btn" data-setup-theme="emerald" aria-checked="false">Emerald</button>
+          <button type="button" class="seg-btn" data-setup-theme="heritage" aria-checked="true">Heritage</button>
+          <button type="button" class="seg-btn" data-setup-theme="street" aria-checked="false">Street</button>
+          <button type="button" class="seg-btn" data-setup-theme="gold" aria-checked="false">Mzansi Gold</button>
         </div>
+        <p class="setup-hint" id="setup-theme-hint">Mzansi Heritage — dark carved kiaat wood, warm earth, ivory &amp; bronze.</p>
       </div>
 
       <div class="setup-group">
@@ -290,8 +291,9 @@
     </div>
   </div>
 
-  <!-- Game Over Overlay -->
-  <div class="modal-backdrop" id="gameover-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+  <!-- Game Over Overlay (victory embers canvas renders cleanly behind .modal-card) -->
+  <div class="modal-backdrop modal-backdrop-gameover" id="gameover-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
     <div class="modal-card modal-card-gameover">
       <div class="modal-header">
         <span class="gameover-eyebrow" id="gameover-eyebrow">Game Over</span>
@@ -313,6 +315,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
