@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="heritage">
+<html lang="en" data-theme="arena">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#140c08" id="meta-theme-color" />
+  <meta name="theme-color" content="#121622" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,7 +11,7 @@
   <title>Morabaraba (Umlabalaba) — 2D Strategy Board Game</title>
   <meta
     name="description"
-    content="Play Morabaraba (Umlabalaba), the traditional Southern African strategy board game, with 2P or AI opponent, drag-and-drop pieces, double-mill captures, and mobile-friendly touch controls."
+    content="Play Morabaraba (Umlabalaba), the classic 24-node strategy board game, with 2P or AI opponent, drag-and-drop pieces, double-mill captures, and mobile-friendly touch controls."
   />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
@@ -22,11 +22,10 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <div class="tabletop-backdrop" aria-hidden="true"></div>
-  <div class="ndebele-frame" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="app-header">
@@ -111,70 +110,71 @@
     <main class="board-stage" aria-label="Morabaraba game board">
       <div class="board-spotlight" aria-hidden="true"></div>
       <div class="board-frame" id="board-frame">
+        <!-- Expanded viewBox (-38 -38 676 676) gives a bold 44-unit full-opacity SVG decorative border around the 588x588 playing court -->
         <svg
           id="board-svg"
           class="board-svg"
-          viewBox="0 0 600 600"
+          viewBox="-38 -38 676 676"
           role="img"
           aria-label="24-node Morabaraba board"
         >
           <defs>
-            <!-- Theme-synced board slab surface gradient (defaults to Mzansi Heritage carved kiaat) -->
+            <!-- Theme-synced board playing surface gradient (defaults to Grand Arena whitewashed plaster) -->
             <radialGradient id="board-surface" cx="46%" cy="40%" r="74%">
-              <stop id="grad-board-0" offset="0%" stop-color="#432818" />
-              <stop id="grad-board-1" offset="58%" stop-color="#2c190e" />
-              <stop id="grad-board-2" offset="100%" stop-color="#1a0e07" />
+              <stop id="grad-board-0" offset="0%" stop-color="#faf5e8" />
+              <stop id="grad-board-1" offset="60%" stop-color="#f5efe0" />
+              <stop id="grad-board-2" offset="100%" stop-color="#e8dec6" />
             </radialGradient>
 
-            <!-- Subtle organic carved kiaat / stone texture -->
-            <pattern id="board-grain" width="140" height="52" patternUnits="userSpaceOnUse">
+            <!-- Subtle organic surface grain (plaster / wood / clay) -->
+            <pattern id="board-grain" width="120" height="48" patternUnits="userSpaceOnUse">
               <path
-                d="M0 9 Q 35 5, 70 10 T 140 9 M0 25 Q 40 29, 80 23 T 140 26 M0 42 Q 32 37, 72 43 T 140 41"
+                d="M0 9 Q 30 6, 60 10 T 120 9 M0 25 Q 36 28, 72 23 T 120 26 M0 40 Q 28 36, 64 41 T 120 39"
                 fill="none"
                 stroke="#000000"
-                stroke-width="1.25"
-                stroke-opacity="0.16"
+                stroke-width="1.15"
+                stroke-opacity="0.065"
               />
               <path
-                d="M0 17 Q 45 20, 90 16 T 140 18 M0 34 Q 38 31, 76 35 T 140 33"
+                d="M0 17 Q 40 19, 80 15 T 120 17 M0 33 Q 34 31, 68 34 T 120 32"
                 fill="none"
                 stroke="#ffffff"
-                stroke-width="0.85"
+                stroke-width="0.8"
                 stroke-opacity="0.055"
               />
             </pattern>
 
             <!-- Recessed intersection socket gradient -->
             <radialGradient id="socket-grad" cx="62%" cy="64%" r="65%">
-              <stop id="grad-socket-0" offset="0%" stop-color="#4e301d" />
-              <stop id="grad-socket-1" offset="65%" stop-color="#1b0f08" />
-              <stop id="grad-socket-2" offset="100%" stop-color="#0b0603" />
+              <stop id="grad-socket-0" offset="0%" stop-color="#4d4840" />
+              <stop id="grad-socket-1" offset="65%" stop-color="#22201d" />
+              <stop id="grad-socket-2" offset="100%" stop-color="#0e0d0c" />
             </radialGradient>
 
             <!-- Weighted 3D Light cow dome gradient -->
             <radialGradient id="cow-light-grad" cx="33%" cy="28%" r="72%">
-              <stop id="grad-light-0" offset="0%" stop-color="#fffef8" />
-              <stop id="grad-light-1" offset="44%" stop-color="#f3e5cc" />
-              <stop id="grad-light-2" offset="80%" stop-color="#d4b98d" />
-              <stop id="grad-light-3" offset="100%" stop-color="#a88656" />
+              <stop id="grad-light-0" offset="0%" stop-color="#ffffff" />
+              <stop id="grad-light-1" offset="48%" stop-color="#f7f1e3" />
+              <stop id="grad-light-2" offset="84%" stop-color="#e3d5b7" />
+              <stop id="grad-light-3" offset="100%" stop-color="#c6b186" />
             </radialGradient>
 
             <!-- Weighted 3D Dark cow dome gradient -->
             <radialGradient id="cow-dark-grad" cx="33%" cy="27%" r="72%">
-              <stop id="grad-dark-0" offset="0%" stop-color="#61493c" />
-              <stop id="grad-dark-1" offset="38%" stop-color="#281c16" />
-              <stop id="grad-dark-2" offset="78%" stop-color="#140d0a" />
-              <stop id="grad-dark-3" offset="100%" stop-color="#090604" />
+              <stop id="grad-dark-0" offset="0%" stop-color="#4a4e5c" />
+              <stop id="grad-dark-1" offset="38%" stop-color="#1c1f28" />
+              <stop id="grad-dark-2" offset="78%" stop-color="#101218" />
+              <stop id="grad-dark-3" offset="100%" stop-color="#07080b" />
             </radialGradient>
 
             <!-- Directional shadow for seated weighted medallions -->
             <filter id="piece-shadow" x="-35%" y="-35%" width="175%" height="175%">
-              <feDropShadow dx="1.2" dy="4.2" stdDeviation="3.4" flood-color="#070402" flood-opacity="0.58" />
+              <feDropShadow dx="1.2" dy="4.2" stdDeviation="3.4" flood-color="#070503" flood-opacity="0.54" />
             </filter>
 
             <!-- Expanded directional shadow when a piece is picked up / dragged -->
             <filter id="drag-shadow" x="-60%" y="-60%" width="220%" height="220%">
-              <feDropShadow dx="3.5" dy="16" stdDeviation="9.5" flood-color="#040201" flood-opacity="0.68" />
+              <feDropShadow dx="3.5" dy="16" stdDeviation="9.5" flood-color="#040302" flood-opacity="0.66" />
             </filter>
 
             <!-- Luminous golden bloom for formed mill beams -->
@@ -185,13 +185,23 @@
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+
+            <!-- Clip path for outer decorative frame -->
+            <clipPath id="frame-clip">
+              <rect x="-38" y="-38" width="676" height="676" rx="22" />
+            </clipPath>
           </defs>
 
-          <!-- Board slab with layered carved edge -->
-          <rect x="10" y="10" width="580" height="580" rx="22" fill="url(#board-surface)" />
-          <rect x="10" y="10" width="580" height="580" rx="22" fill="url(#board-grain)" />
-          <rect x="12" y="12" width="576" height="576" rx="20" class="board-slab-trim" />
-          <rect x="20" y="20" width="560" height="560" rx="15" class="board-slab-inlay" />
+          <!-- Full-opacity inline SVG theme border frame populated dynamically by app.js -->
+          <g id="layer-theme-frame" clip-path="url(#frame-clip)"></g>
+
+          <!-- Inner playing court slab -->
+          <rect x="6" y="6" width="588" height="588" rx="10" fill="url(#board-surface)" />
+          <rect x="6" y="6" width="588" height="588" rx="10" fill="url(#board-grain)" />
+          <rect x="7" y="7" width="586" height="586" rx="9" class="board-slab-trim" />
+
+          <!-- Theme-specific subtle court corner accents (e.g. shield-stitch in Master's Cup) -->
+          <g id="layer-court-accents" pointer-events="none"></g>
 
           <!-- Dynamic SVG layers populated by app.js -->
           <g id="layer-lines"></g>
@@ -204,7 +214,7 @@
           <g id="layer-drag" pointer-events="none"></g>
         </svg>
 
-        <!-- 60fps Canvas spark overlay aligned over the board -->
+        <!-- 60fps Canvas spark overlay aligned over the board SVG -->
         <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
       </div>
     </main>
@@ -234,7 +244,7 @@
       <div class="modal-header">
         <div class="modal-heading">
           <h2 class="modal-title" id="setup-modal-title">Morabaraba</h2>
-          <p class="modal-subtitle" id="setup-modal-subtitle">Choose your theme, mode, and start playing</p>
+          <p class="modal-subtitle" id="setup-modal-subtitle">Choose your court, mode, and start playing</p>
         </div>
         <button type="button" class="modal-close" id="btn-setup-close" aria-label="Close setup" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -245,13 +255,37 @@
       </div>
 
       <div class="setup-group">
-        <span class="setup-label">Theme</span>
-        <div class="seg-control seg-3" role="radiogroup" aria-label="Board theme">
-          <button type="button" class="seg-btn" data-setup-theme="heritage" aria-checked="true">Heritage</button>
-          <button type="button" class="seg-btn" data-setup-theme="street" aria-checked="false">Street</button>
-          <button type="button" class="seg-btn" data-setup-theme="gold" aria-checked="false">Mzansi Gold</button>
+        <span class="setup-label">Court Theme</span>
+        <div class="seg-control seg-3 seg-themes" role="radiogroup" aria-label="Court theme">
+          <button type="button" class="seg-btn seg-theme-btn" data-setup-theme="arena" aria-checked="true">
+            <span class="theme-swatches" aria-hidden="true">
+              <i style="background:#0057B8"></i>
+              <i style="background:#F4B400"></i>
+              <i style="background:#D92B2B"></i>
+              <i style="background:#008751"></i>
+            </span>
+            <span class="theme-btn-name">Grand Arena</span>
+          </button>
+          <button type="button" class="seg-btn seg-theme-btn" data-setup-theme="masters" aria-checked="false">
+            <span class="theme-swatches" aria-hidden="true">
+              <i style="background:#C81D25"></i>
+              <i style="background:#F2B705"></i>
+              <i style="background:#1D4ED8"></i>
+              <i style="background:#15803D"></i>
+            </span>
+            <span class="theme-btn-name">Master's Cup</span>
+          </button>
+          <button type="button" class="seg-btn seg-theme-btn" data-setup-theme="premier" aria-checked="false">
+            <span class="theme-swatches" aria-hidden="true">
+              <i style="background:#F3EAD8"></i>
+              <i style="background:#141414"></i>
+              <i style="background:#9E3822"></i>
+              <i style="background:#2A9D8F"></i>
+            </span>
+            <span class="theme-btn-name">Premier Open</span>
+          </button>
         </div>
-        <p class="setup-hint" id="setup-theme-hint">Mzansi Heritage — dark carved kiaat wood, warm earth, ivory &amp; bronze.</p>
+        <p class="setup-hint" id="setup-theme-hint">Grand Arena — bold geometric border, ivory plaster court &amp; enameled medallions.</p>
       </div>
 
       <div class="setup-group">
@@ -291,7 +325,7 @@
     </div>
   </div>
 
-  <!-- Game Over Overlay (victory embers canvas renders cleanly behind .modal-card) -->
+  <!-- Game Over Overlay (victory confetti canvas renders cleanly behind .modal-card) -->
   <div class="modal-backdrop modal-backdrop-gameover" id="gameover-modal" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
     <canvas id="victory-canvas" class="victory-canvas" aria-hidden="true"></canvas>
     <div class="modal-card modal-card-gameover">
@@ -315,6 +349,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>

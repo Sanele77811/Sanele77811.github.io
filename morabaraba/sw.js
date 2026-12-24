@@ -4,7 +4,7 @@
  * resolving cache-busted URLs (?v=...) offline via { ignoreSearch: true }.
  */
 
-const CACHE_NAME = 'morabaraba-offline-v7';
+const CACHE_NAME = 'morabaraba-offline-v8';
 
 const PRECACHE_ASSETS = [
   './',

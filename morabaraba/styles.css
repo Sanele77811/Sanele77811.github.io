@@ -1,167 +1,209 @@
 /* ==========================================================================
- * 3 South African Themes:
- * 1. Mzansi Heritage (default) — Warm earth/terracotta, Ndebele motifs, kiaat wood
- * 2. Township Street — Dark slate/concrete, chalk lines, river-stone & bottle-caps
- * 3. Mzansi Gold — SA green-and-charcoal arena, metallic gold lines & SA accents
+ * 3 Bold Competition Court Themes:
+ * 1. Grand Arena (default) — Geometric mural border, whitewashed plaster, cobalt/crimson
+ * 2. Master's Cup — Multicolored beadwork border, dark roasted wood, bone & ebony
+ * 3. Premier Open — Cream braided border, red-ochre terracotta court, ivory & turquoise
  * ========================================================================== */
 
 :root,
-[data-theme='heritage'] {
-  --bg-table-0: #361d13;
-  --bg-table-1: #1e100a;
-  --bg-table-2: #0f0805;
-  --spotlight-color: rgba(238, 178, 74, 0.27);
-  --spotlight-outer: rgba(196, 108, 48, 0.09);
+[data-theme='arena'] {
+  --bg-table-0: #1e2538;
+  --bg-table-1: #121622;
+  --bg-table-2: #0a0d15;
+  --spotlight-color: rgba(244, 180, 0, 0.24);
+  --spotlight-outer: rgba(0, 87, 184, 0.14);
 
-  --surface-panel: rgba(34, 20, 14, 0.88);
-  --surface-elevated: rgba(52, 31, 22, 0.94);
-  --surface-modal-top: #301c13;
-  --surface-modal-bottom: #190e09;
-  --surface-seg-track: #120906;
-  --border-subtle: rgba(242, 198, 134, 0.14);
-  --border-strong: rgba(242, 198, 134, 0.28);
+  --surface-panel: rgba(22, 27, 42, 0.92);
+  --surface-elevated: rgba(31, 38, 58, 0.96);
+  --surface-modal-top: #1d2336;
+  --surface-modal-bottom: #111521;
+  --surface-seg-track: #0c0f18;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(244, 180, 0, 0.34);
 
-  --text-primary: #fbf3e6;
-  --text-secondary: #cbb198;
-  --text-muted: #937862;
+  --text-primary: #faf7f0;
+  --text-secondary: #b9c1d4;
+  --text-muted: #7e88a1;
 
-  --accent-primary: #ebb454;
-  --accent-primary-glow: rgba(235, 180, 84, 0.5);
-  --accent-capture: #e0523c;
-  --accent-legal: #3cd495;
-  --accent-flying: #ffd56e;
+  --accent-primary: #f4b400;
+  --accent-primary-glow: rgba(244, 180, 0, 0.56);
+  --accent-capture: #d92b2b;
+  --accent-legal: #008751;
+  --accent-legal-bright: #10b981;
+  --accent-flying: #0057b8;
+  --last-move-color: #0057b8;
 
-  /* Layered hand-carved kiaat-wood frame */
-  --frame-outer-0: #6e4124;
-  --frame-outer-1: #3e2212;
-  --frame-outer-2: #1f1008;
-  --frame-rim-highlight: rgba(245, 204, 138, 0.42);
-  --slab-trim-stroke: rgba(226, 172, 92, 0.42);
-  --slab-inlay-stroke: rgba(226, 172, 92, 0.18);
+  /* Outer casing behind SVG geometric frame */
+  --frame-casing: #111111;
+  --slab-trim-stroke: #111111;
+  --slab-trim-width: 2.6;
 
-  /* Warm golden-ochre inlaid lines on dark kiaat */
-  --line-groove: rgba(8, 3, 1, 0.74);
-  --line-main: #dfa85a;
-  --line-highlight: rgba(255, 232, 184, 0.34);
-  --line-dasharray: none;
-  --socket-rim: rgba(232, 180, 98, 0.38);
-  --socket-pin: #d49c4e;
-  --target-placing-stroke: rgba(235, 184, 102, 0.46);
-  --target-placing-fill: rgba(235, 184, 102, 0.08);
+  /* Sharp black playing lines on warm whitewashed plaster */
+  --line-groove: rgba(255, 255, 255, 0.72);
+  --line-main: #111111;
+  --line-highlight: rgba(17, 17, 17, 0.2);
+  --socket-rim: rgba(17, 17, 17, 0.45);
+  --socket-pin: #f4b400;
+  --target-placing-stroke: rgba(17, 17, 17, 0.52);
+  --target-placing-fill: rgba(0, 87, 184, 0.08);
+  --mill-outer-stroke: #b45309;
+  --mill-glow-stroke: #f4b400;
+  --mill-core-stroke: #fffbeb;
+  --landing-pulse-color: #0057b8;
 
-  /* Handcrafted ivory-bone vs burnished bronze-black swatches */
-  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef8 0%, #f3e4ca 56%, #cba978 100%);
-  --swatch-light-rim: #d6a256;
-  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #654b3c 0%, #261a14 48%, #0c0705 100%);
-  --swatch-dark-rim: #df9858;
+  /* Player card swatches */
+  --swatch-light-bg: radial-gradient(circle at 35% 30%, #ffffff 0%, #f5efe0 58%, #dfcfb0 100%);
+  --swatch-light-rim: #0057b8;
+  --swatch-dark-bg: radial-gradient(circle at 35% 30%, #444958 0%, #161822 54%, #090a0e 100%);
+  --swatch-dark-rim: #d92b2b;
+
+  /* Full-opacity geometric accent stripe on top of player cards */
+  --card-trim-bg: repeating-linear-gradient(
+    90deg,
+    #111111 0px, #111111 2px,
+    #0057B8 2px, #0057B8 14px,
+    #FFFFFF 14px, #FFFFFF 16px,
+    #111111 16px, #111111 18px,
+    #F4B400 18px, #F4B400 30px,
+    #111111 30px, #111111 32px,
+    #D92B2B 32px, #D92B2B 44px,
+    #FFFFFF 44px, #FFFFFF 46px,
+    #111111 46px, #111111 48px,
+    #008751 48px, #008751 60px
+  );
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-[data-theme='street'] {
-  --bg-table-0: #2a2b32;
-  --bg-table-1: #181a1f;
-  --bg-table-2: #0d0e11;
-  /* Warm sunset glow across dark concrete/slate */
-  --spotlight-color: rgba(245, 148, 78, 0.25);
-  --spotlight-outer: rgba(214, 92, 62, 0.08);
+[data-theme='masters'] {
+  --bg-table-0: #2b1d14;
+  --bg-table-1: #19120d;
+  --bg-table-2: #0e0906;
+  --spotlight-color: rgba(242, 183, 5, 0.25);
+  --spotlight-outer: rgba(200, 29, 37, 0.11);
 
-  --surface-panel: rgba(28, 31, 37, 0.9);
-  --surface-elevated: rgba(42, 46, 55, 0.95);
-  --surface-modal-top: #262931;
-  --surface-modal-bottom: #16181d;
-  --surface-seg-track: #101115;
-  --border-subtle: rgba(238, 234, 224, 0.13);
-  --border-strong: rgba(238, 234, 224, 0.25);
+  --surface-panel: rgba(34, 23, 16, 0.92);
+  --surface-elevated: rgba(50, 34, 24, 0.96);
+  --surface-modal-top: #2c1d14;
+  --surface-modal-bottom: #170f0a;
+  --surface-seg-track: #100a07;
+  --border-subtle: rgba(242, 183, 5, 0.16);
+  --border-strong: rgba(242, 183, 5, 0.34);
 
-  --text-primary: #f6f4ee;
-  --text-secondary: #b4b7be;
-  --text-muted: #7f848f;
+  --text-primary: #fbf4e6;
+  --text-secondary: #ccb49c;
+  --text-muted: #917964;
 
-  --accent-primary: #f2a452;
-  --accent-primary-glow: rgba(242, 164, 82, 0.5);
-  --accent-capture: #e85543;
-  --accent-legal: #44d99b;
-  --accent-flying: #ffd072;
+  --accent-primary: #f2b705;
+  --accent-primary-glow: rgba(242, 183, 5, 0.56);
+  --accent-capture: #c81d25;
+  --accent-legal: #15803d;
+  --accent-legal-bright: #34d399;
+  --accent-flying: #ffd859;
+  --last-move-color: #f2b705;
 
-  /* Weathered concrete-curb slate frame */
-  --frame-outer-0: #555964;
-  --frame-outer-1: #30333b;
-  --frame-outer-2: #191b20;
-  --frame-rim-highlight: rgba(248, 220, 190, 0.3);
-  --slab-trim-stroke: rgba(238, 235, 226, 0.34);
-  --slab-inlay-stroke: rgba(238, 235, 226, 0.12);
+  --frame-casing: #111111;
+  --slab-trim-stroke: #f2b705;
+  --slab-trim-width: 2.0;
 
-  /* Crisp chalk-white board lines */
-  --line-groove: rgba(6, 7, 10, 0.68);
-  --line-main: #efede5;
-  --line-highlight: rgba(255, 255, 255, 0.45);
-  --line-dasharray: none;
-  --socket-rim: rgba(240, 238, 230, 0.42);
-  --socket-pin: #dbd8cd;
-  --target-placing-stroke: rgba(240, 238, 230, 0.48);
-  --target-placing-fill: rgba(245, 243, 236, 0.08);
+  /* Warm golden-ivory lines on rich dark roasted tamboti wood */
+  --line-groove: rgba(10, 4, 1, 0.8);
+  --line-main: #f3d99b;
+  --line-highlight: rgba(255, 248, 224, 0.45);
+  --socket-rim: rgba(243, 217, 155, 0.46);
+  --socket-pin: #f2b705;
+  --target-placing-stroke: rgba(243, 217, 155, 0.54);
+  --target-placing-fill: rgba(242, 183, 5, 0.1);
+  --mill-outer-stroke: #b45309;
+  --mill-glow-stroke: #f2b705;
+  --mill-core-stroke: #fffdf0;
+  --landing-pulse-color: #f2b705;
 
-  /* Polished river-stone vs vintage bottle-cap swatches */
-  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fcfbf6 0%, #e1ded4 56%, #b2aea1 100%);
-  --swatch-light-rim: #f4f1e8;
-  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #474f61 0%, #1d222c 48%, #0b0d12 100%);
-  --swatch-dark-rim: #ea9f42;
+  /* Ivory bone w/ gold rim vs Jet ebony w/ bead trim */
+  --swatch-light-bg: radial-gradient(circle at 35% 30%, #fffef7 0%, #f0e0bf 58%, #cbb180 100%);
+  --swatch-light-rim: #f2b705;
+  --swatch-dark-bg: radial-gradient(circle at 35% 30%, #484950 0%, #18181c 54%, #09090b 100%);
+  --swatch-dark-rim: #c81d25;
+
+  /* Full-opacity multicolored beadwork trim along player card tops */
+  --card-trim-bg: repeating-linear-gradient(
+    90deg,
+    #111111 0px, #111111 3px,
+    #C81D25 3px, #C81D25 11px,
+    #FFFFFF 11px, #FFFFFF 14px,
+    #F2B705 14px, #F2B705 22px,
+    #111111 22px, #111111 25px,
+    #1D4ED8 25px, #1D4ED8 33px,
+    #FFFFFF 33px, #FFFFFF 36px,
+    #15803D 36px, #15803D 44px
+  );
 }
 
-[data-theme='gold'] {
-  --bg-table-0: #103325;
-  --bg-table-1: #0b1b15;
-  --bg-table-2: #060d0a;
-  --spotlight-color: rgba(240, 194, 68, 0.25);
-  --spotlight-outer: rgba(0, 148, 90, 0.1);
+[data-theme='premier'] {
+  --bg-table-0: #2b201d;
+  --bg-table-1: #1a1412;
+  --bg-table-2: #0f0b0a;
+  --spotlight-color: rgba(243, 234, 216, 0.22);
+  --spotlight-outer: rgba(158, 56, 34, 0.16);
 
-  --surface-panel: rgba(14, 34, 26, 0.89);
-  --surface-elevated: rgba(22, 50, 39, 0.94);
-  --surface-modal-top: #153327;
-  --surface-modal-bottom: #0b1c15;
-  --surface-seg-track: #07130e;
-  --border-subtle: rgba(240, 198, 86, 0.15);
-  --border-strong: rgba(240, 198, 86, 0.3);
+  --surface-panel: rgba(34, 26, 23, 0.92);
+  --surface-elevated: rgba(50, 39, 34, 0.96);
+  --surface-modal-top: #2b211e;
+  --surface-modal-bottom: #17110f;
+  --surface-seg-track: #100c0b;
+  --border-subtle: rgba(243, 234, 216, 0.16);
+  --border-strong: rgba(243, 234, 216, 0.34);
 
-  --text-primary: #faf6eb;
-  --text-secondary: #a8c4b7;
-  --text-muted: #6f8f81;
+  --text-primary: #faf4e8;
+  --text-secondary: #cbbdb3;
+  --text-muted: #8f7e75;
 
-  --accent-primary: #f0c248;
-  --accent-primary-glow: rgba(240, 194, 72, 0.54);
-  --accent-capture: #e03c31;
-  --accent-legal: #36d68e;
-  --accent-flying: #ffd866;
+  --accent-primary: #f3ead8;
+  --accent-primary-glow: rgba(243, 234, 216, 0.52);
+  --accent-capture: #ff5944;
+  --accent-legal: #2a9d8f;
+  --accent-legal-bright: #4ee3cf;
+  --accent-flying: #fff0b8;
+  --last-move-color: #f3ead8;
 
-  /* Charcoal-ebony & championship gold arena frame */
-  --frame-outer-0: #3d3826;
-  --frame-outer-1: #1d211d;
-  --frame-outer-2: #0d110f;
-  --frame-rim-highlight: rgba(246, 206, 86, 0.5);
-  --slab-trim-stroke: rgba(236, 192, 74, 0.5);
-  --slab-inlay-stroke: rgba(0, 156, 94, 0.24);
+  --frame-casing: #141414;
+  --slab-trim-stroke: #141414;
+  --slab-trim-width: 2.6;
 
-  /* Subtle metallic gold lines on deep SA green-charcoal */
-  --line-groove: rgba(3, 12, 8, 0.72);
-  --line-main: #e6be52;
-  --line-highlight: rgba(255, 240, 178, 0.36);
-  --line-dasharray: none;
-  --socket-rim: rgba(238, 196, 78, 0.45);
-  --socket-pin: #dfb648;
-  --target-placing-stroke: rgba(240, 198, 84, 0.48);
-  --target-placing-fill: rgba(240, 198, 84, 0.08);
+  /* Clean crisp ivory lines on warm red-ochre terracotta clay */
+  --line-groove: rgba(62, 16, 6, 0.72);
+  --line-main: #f7f0df;
+  --line-highlight: rgba(255, 255, 255, 0.42);
+  --socket-rim: rgba(247, 240, 223, 0.48);
+  --socket-pin: #f3ead8;
+  --target-placing-stroke: rgba(247, 240, 223, 0.58);
+  --target-placing-fill: rgba(247, 240, 223, 0.1);
+  --mill-outer-stroke: #92400e;
+  --mill-glow-stroke: #fcd34d;
+  --mill-core-stroke: #ffffff;
+  --landing-pulse-color: #f7f0df;
 
-  /* Crisp cream vs obsidian-gold swatches */
-  --swatch-light-bg: radial-gradient(circle at 34% 28%, #fffef9 0%, #f4ead3 56%, #cfba8c 100%);
-  --swatch-light-rim: #e6be50;
-  --swatch-dark-bg: radial-gradient(circle at 34% 28%, #4d515b 0%, #1b1e25 48%, #090a0d 100%);
-  --swatch-dark-rim: #f2ca58;
+  /* Crisp ivory w/ black braid rings vs Obsidian w/ turquoise trim */
+  --swatch-light-bg: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3ead8 60%, #d4c3a3 100%);
+  --swatch-light-rim: #141414;
+  --swatch-dark-bg: radial-gradient(circle at 35% 30%, #474c56 0%, #191b20 54%, #08090b 100%);
+  --swatch-dark-rim: #2a9d8f;
+
+  /* Full-opacity cream-and-black braided trim on top of player cards */
+  --card-trim-bg: repeating-linear-gradient(
+    90deg,
+    #F3EAD8 0px, #F3EAD8 10px,
+    #141414 10px, #141414 14px,
+    #F3EAD8 14px, #F3EAD8 17px,
+    #141414 17px, #141414 21px,
+    #D68C2E 21px, #D68C2E 25px,
+    #141414 25px, #141414 29px
+  );
 }
 
 /* ==========================================================================
- * Base, Textured Tabletop & Subtle Ndebele Border Motifs
+ * Base & Backdrop
  * ========================================================================== */
 
 *,
@@ -195,41 +237,21 @@ body {
   pointer-events: none;
   background-color: var(--bg-table-2);
   background-image:
-    radial-gradient(ellipse 88% 70% at 50% 45%, var(--bg-table-0) 0%, var(--bg-table-1) 54%, var(--bg-table-2) 100%),
+    radial-gradient(ellipse 88% 72% at 50% 46%, var(--bg-table-0) 0%, var(--bg-table-1) 54%, var(--bg-table-2) 100%),
     repeating-linear-gradient(
       118deg,
-      rgba(255, 255, 255, 0.014) 0px,
-      rgba(255, 255, 255, 0.014) 1px,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
       transparent 1px,
-      transparent 7px
+      transparent 8px
     ),
     repeating-linear-gradient(
       26deg,
-      rgba(0, 0, 0, 0.048) 0px,
-      rgba(0, 0, 0, 0.048) 1px,
+      rgba(0, 0, 0, 0.05) 0px,
+      rgba(0, 0, 0, 0.05) 1px,
       transparent 1px,
-      transparent 5px
+      transparent 6px
     );
-}
-
-/* Ultra-subtle Ndebele-inspired geometric border motifs (~6% opacity) in Mzansi Heritage */
-.ndebele-frame {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 240ms ease;
-}
-
-[data-theme='heritage'] .ndebele-frame {
-  opacity: 0.065;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cg fill='none' stroke='%23f4c878' stroke-width='1.5'%3E%3Cpath d='M0 32 L18 14 L36 32 L54 14 L72 32 L90 14 L96 20'/%3E%3Cpath d='M18 22 L26 30 L18 35 L10 30 Z M54 22 L62 30 L54 35 L46 30 Z M90 22 L96 28 L90 35 L82 30 Z'/%3E%3Cpath d='M0 8 H96 M0 35 H96' stroke-opacity='0.65'/%3E%3Cpath d='M36 4 L42 10 L36 16 L30 10 Z M72 4 L78 10 L72 16 L66 10 Z' stroke='%23e87d56'/%3E%3C/g%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' viewBox='0 0 96 36'%3E%3Cg fill='none' stroke='%23f4c878' stroke-width='1.5'%3E%3Cpath d='M0 4 L18 22 L36 4 L54 22 L72 4 L90 22 L96 16'/%3E%3Cpath d='M18 14 L26 6 L18 1 L10 6 Z M54 14 L62 6 L54 1 L46 6 Z M90 14 L96 8 L90 1 L82 6 Z'/%3E%3Cpath d='M0 28 H96 M0 1 H96' stroke-opacity='0.65'/%3E%3Cpath d='M36 20 L42 26 L36 32 L30 26 Z M72 20 L78 26 L72 32 L66 26 Z' stroke='%23e87d56'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: repeat-x, repeat-x;
-  background-position: top center, bottom center;
-  background-size: 96px 36px, 96px 36px;
 }
 
 .app-shell {
@@ -303,7 +325,7 @@ body {
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 110ms ease;
 }
 
@@ -332,7 +354,7 @@ body {
   flex-shrink: 0;
 }
 
-/* Players Strip */
+/* Players Strip with Full-Opacity Theme Top Accent Trim */
 .players-strip {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -341,27 +363,40 @@ body {
 }
 
 .player-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 11px 10px 8px;
   border-radius: 12px;
   background: var(--surface-panel);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
   min-width: 0;
 }
 
+.player-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-trim-bg);
+  opacity: 0.95;
+}
+
 .player-card.is-active {
-  background: linear-gradient(180deg, rgba(235, 180, 84, 0.16) 0%, var(--surface-elevated) 100%);
+  background: linear-gradient(180deg, rgba(244, 180, 0, 0.14) 0%, var(--surface-elevated) 100%);
   border-color: var(--accent-primary-glow);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), 0 0 16px rgba(235, 180, 84, 0.1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38), 0 0 16px rgba(244, 180, 0, 0.14);
 }
 
 .player-card.is-winner {
-  background: linear-gradient(180deg, rgba(54, 201, 142, 0.2) 0%, var(--surface-elevated) 100%);
-  border-color: rgba(54, 201, 142, 0.62);
+  background: linear-gradient(180deg, rgba(54, 201, 142, 0.22) 0%, var(--surface-elevated) 100%);
+  border-color: rgba(54, 201, 142, 0.68);
 }
 
 .player-swatch {
@@ -373,18 +408,14 @@ body {
 
 .swatch-light {
   background: var(--swatch-light-bg);
-  border: 2px solid var(--swatch-light-rim);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.42);
+  border: 2.5px solid var(--swatch-light-rim);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3), 0 2px 6px rgba(0, 0, 0, 0.42);
 }
 
 .swatch-dark {
   background: var(--swatch-dark-bg);
-  border: 2px solid var(--swatch-dark-rim);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.52);
-}
-
-[data-theme='street'] .swatch-dark {
-  border-style: dashed;
+  border: 2.5px solid var(--swatch-dark-rim);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.15), 0 2px 6px rgba(0, 0, 0, 0.52);
 }
 
 .player-meta {
@@ -426,13 +457,13 @@ body {
 }
 
 .role-badge.is-human {
-  background: rgba(54, 201, 142, 0.2);
+  background: rgba(54, 201, 142, 0.22);
   color: #7ee8be;
 }
 
 .role-badge.is-ai {
-  background: rgba(235, 180, 84, 0.2);
-  color: #f4cd75;
+  background: rgba(244, 180, 0, 0.22);
+  color: #ffd76a;
 }
 
 .player-phase-tag {
@@ -490,15 +521,15 @@ body {
   align-items: center;
   padding: 5px 12px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ee6a55 0%, var(--accent-capture) 100%);
-  border: 1px solid rgba(255, 224, 214, 0.36);
+  background: linear-gradient(180deg, #ef5347 0%, var(--accent-capture) 100%);
+  border: 1px solid rgba(255, 228, 220, 0.42);
   color: #fffaf8;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(224, 60, 49, 0.42);
+  box-shadow: 0 4px 14px rgba(217, 43, 43, 0.45);
   animation: pillPop 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -531,86 +562,72 @@ body {
 
 .board-spotlight {
   position: absolute;
-  width: min(116cqw, 116cqh, 628px);
-  height: min(116cqw, 116cqh, 628px);
+  width: min(116cqw, 116cqh, 636px);
+  height: min(116cqw, 116cqh, 636px);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
     circle,
     var(--spotlight-color) 0%,
-    var(--spotlight-outer) 48%,
+    var(--spotlight-outer) 50%,
     transparent 74%
   );
   transform: translate3d(0, 0, 0);
 }
 
-/* Layered Carved Board Frame with Realistic Depth */
+/* Crisp Frame Casing Around Full-Opacity Inline SVG Decorative Border */
 .board-frame {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 100%;
   max-height: 100%;
-  width: min(100cqw, 100cqh, 536px);
-  height: min(100cqw, 100cqh, 536px);
+  width: min(100cqw, 100cqh, 540px);
+  height: min(100cqw, 100cqh, 540px);
   aspect-ratio: 1 / 1;
   border-radius: 22px;
-  padding: 7px;
-  background: linear-gradient(
-    145deg,
-    var(--frame-outer-0) 0%,
-    var(--frame-outer-1) 52%,
-    var(--frame-outer-2) 100%
-  );
+  padding: 3px;
+  background: var(--frame-casing);
   box-shadow:
-    0 24px 48px rgba(0, 0, 0, 0.64),
-    0 8px 18px rgba(0, 0, 0, 0.46),
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1.5px 1px var(--frame-rim-highlight),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.62);
+    0 24px 50px rgba(0, 0, 0, 0.68),
+    0 8px 20px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
   will-change: transform;
 }
 
 .board-frame.is-shaking {
-  animation: boardShake 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: boardShake 210ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .board-frame.is-shaking-hard {
-  animation: boardShakeHard 250ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: boardShakeHard 240ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .board-svg {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 16px;
+  border-radius: 19px;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.52);
 }
 
 .fx-canvas {
   position: absolute;
-  inset: 7px;
-  width: calc(100% - 14px);
-  height: calc(100% - 14px);
-  border-radius: 16px;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: 19px;
   pointer-events: none;
   z-index: 2;
 }
 
-/* SVG Board Layers */
+/* SVG Board Court Layers */
 .board-slab-trim {
   fill: none;
   stroke: var(--slab-trim-stroke);
-  stroke-width: 1.6;
-}
-
-.board-slab-inlay {
-  fill: none;
-  stroke: var(--slab-inlay-stroke);
-  stroke-width: 1.1;
+  stroke-width: var(--slab-trim-width);
 }
 
 .board-line-groove {
@@ -621,13 +638,13 @@ body {
 
 .board-line {
   stroke: var(--line-main);
-  stroke-width: 3.8;
+  stroke-width: 4.0;
   stroke-linecap: round;
 }
 
 .board-line-sheen {
   stroke: var(--line-highlight);
-  stroke-width: 1.15;
+  stroke-width: 1.1;
   stroke-linecap: round;
 }
 
@@ -635,7 +652,7 @@ body {
 .socket-rim {
   fill: none;
   stroke: var(--socket-rim);
-  stroke-width: 1.4;
+  stroke-width: 1.5;
 }
 
 .socket-well {
@@ -644,57 +661,67 @@ body {
 
 .socket-pin {
   fill: var(--socket-pin);
-  opacity: 0.74;
+  opacity: 0.85;
 }
 
-/* Mill Beam Effect (animated bright golden sweep + luminous core) */
-.mill-beam-glow {
-  stroke: #ffd252;
-  stroke-width: 13;
+/* Mill Beam Effect (high-contrast on light plaster, dark wood, and red-ochre clay) */
+.mill-beam-outline {
+  stroke: var(--mill-outer-stroke);
+  stroke-width: 16;
   stroke-linecap: round;
-  opacity: 0.8;
+  opacity: 0.55;
   stroke-dasharray: 520;
   stroke-dashoffset: 520;
-  animation: millSweep 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards, millPulse 1.35s ease-in-out 340ms infinite;
+  animation: millSweep 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mill-beam-glow {
+  stroke: var(--mill-glow-stroke);
+  stroke-width: 12;
+  stroke-linecap: round;
+  opacity: 0.92;
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  animation: millSweep 330ms cubic-bezier(0.22, 1, 0.36, 1) forwards, millPulse 1.35s ease-in-out 330ms infinite;
 }
 
 .mill-beam-core {
-  stroke: #fff7d6;
+  stroke: var(--mill-core-stroke);
   stroke-width: 4.5;
   stroke-linecap: round;
-  opacity: 0.96;
+  opacity: 0.98;
   stroke-dasharray: 520;
   stroke-dashoffset: 520;
-  animation: millSweep 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: millSweep 290ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Last Moved/Placed Soft Warm Glowing Ring */
+/* Last Moved/Placed High-Contrast Glowing Ring */
 .last-move-ring {
   fill: none;
-  stroke: var(--accent-primary);
-  stroke-width: 2.6;
-  opacity: 0.8;
-  animation: lastMoveBreath 2.2s ease-in-out infinite;
+  stroke: var(--last-move-color);
+  stroke-width: 3.0;
+  opacity: 0.9;
+  animation: lastMoveBreath 2.1s ease-in-out infinite;
 }
 
 .last-move-ring-soft {
   fill: none;
-  stroke: var(--accent-primary);
-  stroke-width: 7;
-  opacity: 0.18;
+  stroke: var(--last-move-color);
+  stroke-width: 7.5;
+  opacity: 0.24;
 }
 
 /* Landing Ripple Pulse (SVG FX layer) */
 .landing-pulse {
   fill: none;
-  stroke: var(--accent-primary);
-  stroke-width: 3.2;
+  stroke: var(--landing-pulse-color);
+  stroke-width: 3.5;
   transform-box: fill-box;
   transform-origin: center;
   animation: landingRipple 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Captured Cow Fast Shrink-Pop Animation (SVG FX layer) */
+/* Captured Cow Fast Shrink-Pop Animation */
 .captured-ghost {
   transform-box: fill-box;
   transform-origin: center;
@@ -702,51 +729,51 @@ body {
 }
 
 .capture-flash-ring {
-  fill: rgba(255, 118, 86, 0.28);
+  fill: rgba(255, 118, 86, 0.3);
   stroke: #ffd166;
-  stroke-width: 4;
+  stroke-width: 4.2;
   transform-box: fill-box;
   transform-origin: center;
   animation: captureFlash 240ms ease-out forwards;
 }
 
-/* Legal Move Highlights */
+/* Legal Move Highlights (high-contrast across all 3 boards) */
 .target-ring-placing {
   fill: var(--target-placing-fill);
   stroke: var(--target-placing-stroke);
-  stroke-width: 1.8;
+  stroke-width: 2.0;
   stroke-dasharray: 4 4;
 }
 
 .target-ring-move {
-  fill: rgba(54, 201, 142, 0.2);
-  stroke: #186b4a;
-  stroke-width: 3.4;
+  fill: rgba(16, 185, 129, 0.24);
+  stroke: #064e3b;
+  stroke-width: 4.0;
   animation: targetPulse 1.3s ease-in-out infinite;
 }
 
 .target-ring-move-inner {
   fill: none;
-  stroke: #76f0be;
-  stroke-width: 2.1;
+  stroke: var(--accent-legal-bright);
+  stroke-width: 2.3;
 }
 
 .target-dot-move {
-  fill: var(--accent-legal);
-  stroke: #114531;
-  stroke-width: 1.4;
+  fill: var(--accent-legal-bright);
+  stroke: #064e3b;
+  stroke-width: 1.6;
 }
 
 .target-ring-snap {
-  fill: rgba(54, 201, 142, 0.34);
-  stroke: #ffd166;
-  stroke-width: 4;
+  fill: rgba(244, 180, 0, 0.34);
+  stroke: #111111;
+  stroke-width: 4.5;
 }
 
 .origin-ghost-ring {
-  fill: rgba(255, 209, 102, 0.14);
-  stroke: rgba(255, 209, 102, 0.72);
-  stroke-width: 2.4;
+  fill: rgba(244, 180, 0, 0.16);
+  stroke: #f4b400;
+  stroke-width: 2.6;
   stroke-dasharray: 5 4;
 }
 
@@ -768,53 +795,54 @@ body {
 .cow-flying-aura {
   fill: none;
   stroke: var(--accent-flying);
-  stroke-width: 2.4;
+  stroke-width: 2.8;
   stroke-dasharray: 7 5;
-  opacity: 0.78;
+  opacity: 0.9;
   transform-box: fill-box;
   transform-origin: center;
-  animation: flyingAura 2.1s ease-in-out infinite;
+  animation: flyingAura 2.0s ease-in-out infinite;
 }
 
 .cow-flying-aura-soft {
   fill: none;
   stroke: var(--accent-flying);
-  stroke-width: 6;
-  opacity: 0.16;
-  animation: flyingAura 2.1s ease-in-out infinite;
+  stroke-width: 6.5;
+  opacity: 0.22;
+  animation: flyingAura 2.0s ease-in-out infinite;
 }
 
 .cow-selectable-halo {
   fill: none;
-  stroke: rgba(255, 244, 214, 0.42);
-  stroke-width: 1.9;
+  stroke: var(--last-move-color);
+  stroke-width: 2.0;
+  opacity: 0.52;
 }
 
 .cow-selected-ring {
   fill: none;
-  stroke: #ffd166;
-  stroke-width: 4;
+  stroke: #f4b400;
+  stroke-width: 4.4;
   animation: selectPulse 1.2s ease-in-out infinite;
 }
 
 .cow-capturable-outer {
-  fill: rgba(227, 83, 71, 0.18);
-  stroke: #ff5d47;
-  stroke-width: 4;
+  fill: rgba(217, 43, 43, 0.22);
+  stroke: #ff4b3e;
+  stroke-width: 4.4;
   animation: capturePulse 0.95s ease-in-out infinite;
 }
 
 .cow-capturable-inner {
   fill: none;
-  stroke: #fff5f3;
-  stroke-width: 1.6;
+  stroke: #ffffff;
+  stroke-width: 1.8;
   stroke-dasharray: 6 5;
 }
 
 .cow-protected-ring {
   fill: none;
-  stroke: rgba(255, 224, 150, 0.55);
-  stroke-width: 2.2;
+  stroke: rgba(244, 180, 0, 0.65);
+  stroke-width: 2.4;
   stroke-dasharray: 3 4;
 }
 
@@ -861,7 +889,7 @@ body {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: background-color 140ms ease, border-color 140ms ease, transform 110ms ease, opacity 140ms ease;
 }
 
@@ -904,7 +932,6 @@ body {
   -webkit-backdrop-filter: blur(8px);
 }
 
-/* Victory embers canvas renders behind the Game Over card inside gameover-modal */
 .victory-canvas {
   position: absolute;
   inset: 0;
@@ -918,14 +945,14 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 368px;
+  max-width: 376px;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 18px 18px 20px;
   border-radius: 18px;
   background: linear-gradient(180deg, var(--surface-modal-top) 0%, var(--surface-modal-bottom) 100%);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   gap: 13px;
@@ -1025,7 +1052,7 @@ body {
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-ui);
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -1036,6 +1063,41 @@ body {
   background: var(--surface-elevated);
   border-color: var(--accent-primary-glow);
   color: var(--accent-primary);
+}
+
+/* Compact Theme Swatch Preview Buttons */
+.seg-theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+  min-height: 54px;
+}
+
+.theme-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.theme-swatches i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.theme-btn-name {
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .setup-hint {
@@ -1078,23 +1140,15 @@ body {
 }
 
 .modal-btn-primary {
-  background: linear-gradient(180deg, #f2c664 0%, #d99f32 100%);
-  border: 1px solid rgba(255, 240, 200, 0.38);
+  background: linear-gradient(180deg, #f6c954 0%, #dda126 100%);
+  border: 1px solid rgba(255, 240, 200, 0.4);
   color: #1c150a;
-  box-shadow: 0 6px 18px rgba(217, 159, 50, 0.28);
+  box-shadow: 0 6px 18px rgba(221, 161, 38, 0.3);
 }
 
 /* Game Over Overlay Card */
 .modal-card-gameover {
   gap: 14px;
-}
-
-[data-theme='gold'] .modal-card-gameover {
-  border-color: rgba(240, 194, 72, 0.45);
-  box-shadow:
-    0 28px 56px rgba(0, 0, 0, 0.65),
-    0 0 28px rgba(0, 153, 92, 0.18),
-    inset 0 1px 0 rgba(240, 194, 72, 0.25);
 }
 
 .gameover-eyebrow {
@@ -1158,7 +1212,7 @@ body {
 @keyframes landingRipple {
   0% {
     transform: scale(0.95);
-    opacity: 0.85;
+    opacity: 0.88;
     stroke-width: 3.6;
   }
   100% {
@@ -1179,10 +1233,10 @@ body {
 
 @keyframes millPulse {
   0%, 100% {
-    opacity: 0.88;
+    opacity: 0.94;
   }
   50% {
-    opacity: 0.45;
+    opacity: 0.5;
   }
 }
 
@@ -1191,16 +1245,16 @@ body {
     transform: translate3d(0, 0, 0);
   }
   20% {
-    transform: translate3d(-2.5px, 1.5px, 0);
+    transform: translate3d(-2px, 1.3px, 0);
   }
   45% {
-    transform: translate3d(2.5px, -1.8px, 0);
+    transform: translate3d(2px, -1.5px, 0);
   }
   70% {
-    transform: translate3d(-1.5px, -1px, 0);
+    transform: translate3d(-1.3px, -0.8px, 0);
   }
   88% {
-    transform: translate3d(1px, 0.8px, 0);
+    transform: translate3d(0.8px, 0.6px, 0);
   }
 }
 
@@ -1209,20 +1263,19 @@ body {
     transform: translate3d(0, 0, 0);
   }
   18% {
-    transform: translate3d(-3px, 2px, 0);
+    transform: translate3d(-2.8px, 1.8px, 0);
   }
   40% {
-    transform: translate3d(3px, -2.2px, 0);
+    transform: translate3d(2.8px, -2px, 0);
   }
   65% {
-    transform: translate3d(-2px, -1.2px, 0);
+    transform: translate3d(-1.8px, -1px, 0);
   }
   85% {
-    transform: translate3d(1.4px, 1px, 0);
+    transform: translate3d(1.2px, 0.8px, 0);
   }
 }
 
-/* Crisp shrink-pop animation on captured cow */
 @keyframes captureShrinkPop {
   0% {
     transform: scale(1);
@@ -1252,26 +1305,26 @@ body {
 @keyframes flyingAura {
   0%, 100% {
     transform: scale(1);
-    opacity: 0.78;
+    opacity: 0.88;
   }
   50% {
     transform: scale(1.09);
-    opacity: 0.34;
+    opacity: 0.36;
   }
 }
 
 @keyframes lastMoveBreath {
   0%, 100% {
-    opacity: 0.85;
+    opacity: 0.92;
   }
   50% {
-    opacity: 0.42;
+    opacity: 0.44;
   }
 }
 
 @keyframes targetPulse {
   0%, 100% {
-    opacity: 0.85;
+    opacity: 0.88;
   }
   50% {
     opacity: 0.45;
@@ -1290,7 +1343,7 @@ body {
 @keyframes capturePulse {
   0%, 100% {
     stroke-opacity: 1;
-    fill-opacity: 0.22;
+    fill-opacity: 0.24;
   }
   50% {
     stroke-opacity: 0.55;
@@ -1307,7 +1360,7 @@ body {
   }
 
   .player-card {
-    padding: 6px 9px;
+    padding: 9px 9px 6px;
     gap: 8px;
   }
 

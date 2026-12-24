@@ -14,6 +14,8 @@ import { chooseMove } from './ai.js';
 import { sound } from './sound.js?v=3';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const VIEWBOX_MIN = -38;
+const VIEWBOX_SIZE = 676;
 const BOARD_PADDING = 66;
 const GRID_STEP = (600 - BOARD_PADDING * 2) / 6; // 78 SVG units per logical grid step
 const HIT_RADIUS = 34; // Generous non-overlapping tap target (< 39 half-step)
@@ -21,65 +23,41 @@ const COW_RADIUS = 23;
 const DRAG_THRESHOLD_PX = 6;
 const SNAP_RADIUS_SVG = 54;
 const AI_STEP_DELAY_MS = 400;
-const STORAGE_THEME_KEY = 'morabaraba_sa_theme';
+const STORAGE_THEME_KEY = 'morabaraba_court_theme';
 
 const THEMES = Object.freeze({
-  heritage: Object.freeze({
-    hint: 'Mzansi Heritage — dark carved kiaat wood, warm earth, ivory & bronze.',
-    metaColor: '#140c08',
-    boardStops: ['#432818', '#2c190e', '#1a0e07'],
-    socketStops: ['#4e301d', '#1b0f08', '#0b0603'],
-    lightStops: ['#fffef8', '#f3e5cc', '#d4b98d', '#a88656'],
-    darkStops: ['#61493c', '#281c16', '#140d0a', '#090604'],
-    lightRim: '#d8a354',
-    lightRimOuter: '#5b3917',
-    lightGroove: 'rgba(130, 88, 38, 0.34)',
-    lightEmblem: '#7c5627',
-    darkRim: '#df9756',
-    darkRimOuter: '#3c1e0c',
-    darkGroove: 'rgba(235, 166, 102, 0.36)',
-    darkEmblem: '#efaf74',
-    darkBottleCap: false,
-    sparkColors: ['#ffd86b', '#e88b4b', '#fff3d2', '#d96043'],
-    victoryColors: ['#ffd86b', '#f2a84b', '#fff3d2', '#e0633c', '#d89b3c'],
+  arena: Object.freeze({
+    key: 'arena',
+    hint: 'Grand Arena — bold geometric border, ivory plaster court & enameled medallions.',
+    metaColor: '#121622',
+    boardStops: ['#faf5e8', '#f5efe0', '#e8dec6'],
+    socketStops: ['#4d4840', '#22201d', '#0e0d0c'],
+    lightStops: ['#ffffff', '#f7f1e3', '#e3d5b7', '#c6b186'],
+    darkStops: ['#4a4e5c', '#1c1f28', '#101218', '#07080b'],
+    sparkColors: ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#FFFFFF'],
+    victoryColors: ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#FFF8DC'],
   }),
-  street: Object.freeze({
-    hint: 'Township Street — weathered slate, chalk lines, river stones & bottle caps.',
-    metaColor: '#121317',
-    boardStops: ['#383c44', '#292c33', '#1c1e24'],
-    socketStops: ['#464a54', '#1f2127', '#101115'],
-    lightStops: ['#fcfbf6', '#e2dfd4', '#b5b0a2', '#8e8a7e'],
-    darkStops: ['#485163', '#1f242f', '#101319', '#08090d'],
-    lightRim: '#f2efe6',
-    lightRimOuter: '#5a5c62',
-    lightGroove: 'rgba(84, 88, 96, 0.28)',
-    lightEmblem: '#4f545e',
-    darkRim: '#eb9f40',
-    darkRimOuter: '#522c0c',
-    darkGroove: 'rgba(244, 186, 106, 0.38)',
-    darkEmblem: '#f6cf7c',
-    darkBottleCap: true,
-    sparkColors: ['#ffb959', '#f6f3ea', '#f06c4e', '#ffd978'],
-    victoryColors: ['#ffb959', '#f6f3ea', '#f06c4e', '#ffd978', '#e88a3c'],
+  masters: Object.freeze({
+    key: 'masters',
+    hint: "Master's Cup — dark roasted wood, vibrant beaded frame & carved medallions.",
+    metaColor: '#19120D',
+    boardStops: ['#4e2e1b', '#3e2314', '#26140a'],
+    socketStops: ['#5c3820', '#231208', '#0f0703'],
+    lightStops: ['#fffef7', '#f3e4c6', '#d5bc8d', '#ac8f5b'],
+    darkStops: ['#4f5058', '#1f1f24', '#101014', '#070709'],
+    sparkColors: ['#C81D25', '#F2B705', '#1D4ED8', '#15803D', '#FFFFFF'],
+    victoryColors: ['#F2B705', '#C81D25', '#1D4ED8', '#15803D', '#FFFFFF'],
   }),
-  gold: Object.freeze({
-    hint: 'Mzansi Gold — SA green & charcoal arena, metallic gold, cream & obsidian.',
-    metaColor: '#0b1b15',
-    boardStops: ['#163b2d', '#0f281e', '#091812'],
-    socketStops: ['#20523e', '#0b2118', '#05110c'],
-    lightStops: ['#fffef9', '#f5ebd6', '#d6c192', '#aa905c'],
-    darkStops: ['#4e525c', '#1c1f26', '#0e1015', '#07080a'],
-    lightRim: '#e6be52',
-    lightRimOuter: '#544010',
-    lightGroove: 'rgba(130, 104, 34, 0.34)',
-    lightEmblem: '#68551f',
-    darkRim: '#f2ca58',
-    darkRimOuter: '#3c2e0a',
-    darkGroove: 'rgba(244, 206, 100, 0.36)',
-    darkEmblem: '#f4ce64',
-    darkBottleCap: false,
-    sparkColors: ['#f4c430', '#00a862', '#e03c31', '#fff4cc'],
-    victoryColors: ['#f4c430', '#00a862', '#e03c31', '#fff4cc', '#ffd65c'],
+  premier: Object.freeze({
+    key: 'premier',
+    hint: 'Premier Open — red-ochre clay court, cream braided frame & obsidian tokens.',
+    metaColor: '#1A1412',
+    boardStops: ['#b3442b', '#9e3822', '#782615'],
+    socketStops: ['#7a2a17', '#4a170c', '#290b05'],
+    lightStops: ['#ffffff', '#f6efe0', '#e3d5ba', '#c4b18e'],
+    darkStops: ['#4c515c', '#1d2027', '#101217', '#07080a'],
+    sparkColors: ['#F3EAD8', '#2A9D8F', '#F4B400', '#FFFFFF'],
+    victoryColors: ['#F3EAD8', '#2A9D8F', '#F4B400', '#FFFFFF', '#E76F51'],
   }),
 });
 
@@ -131,109 +109,813 @@ function createSvgEl(tag, attrs = {}) {
   return el;
 }
 
-/**
- * Builds a weighted 3D Morabaraba medallion with layered dome highlights,
- * metallic/carved rim (or crimped vintage bottle-cap rim in Township Street),
- * directional shadow, and a minimal engraved Nguni cow-horn emblem.
- */
-function buildCowVisual(owner, cx, cy, themeConfig, { filterId = 'piece-shadow' } = {}) {
-  const frag = document.createDocumentFragment();
-  const isLight = owner === 'light';
-  const rimColor = isLight ? themeConfig.lightRim : themeConfig.darkRim;
-  const rimOuter = isLight ? themeConfig.lightRimOuter : themeConfig.darkRimOuter;
-  const grooveColor = isLight ? themeConfig.lightGroove : themeConfig.darkGroove;
-  const emblemColor = isLight ? themeConfig.lightEmblem : themeConfig.darkEmblem;
-  const isBottleCap = !isLight && themeConfig.darkBottleCap;
+/* ============================================================================
+ * Full-Opacity Inline SVG Decorative Board Frames (Zero External Images)
+ * Frame outer bounds: [-38, -38] to [638, 638] (676x676)
+ * Inner court bounds: [6, 6] to [594, 594] (588x588) -> 44-unit wide frame
+ * ============================================================================ */
 
-  // 1. Base metallic/carved rim with directional drop shadow
-  frag.appendChild(
-    createSvgEl('circle', {
-      cx,
-      cy,
-      r: COW_RADIUS,
-      fill: rimColor,
-      stroke: rimOuter,
-      'stroke-width': 1.2,
-      filter: `url(#${filterId})`,
+function buildArenaFrame() {
+  const frag = document.createDocumentFragment();
+
+  // Solid bold black outer foundation
+  frag.appendChild(createSvgEl('rect', { x: -38, y: -38, width: 676, height: 676, fill: '#111111' }));
+
+  // Build one 84x40 horizontal geometric mural strip tile (7 tiles = 588 units exact!)
+  const buildStrip = (transform) => {
+    const g = createSvgEl('g', { transform });
+    // White backing band with bold black horizontal rails
+    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: 42, fill: '#FFFFFF' }));
+    g.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: 3.5, fill: '#111111' }));
+    g.appendChild(createSvgEl('rect', { x: 0, y: 38.5, width: 588, height: 3.5, fill: '#111111' }));
+
+    const tileW = 84;
+    const schemes = [
+      { left: '#0057B8', right: '#008751', tri: '#D92B2B', chev: '#F4B400', inner: '#0057B8' },
+      { left: '#008751', right: '#0057B8', tri: '#F4B400', chev: '#D92B2B', inner: '#008751' },
+    ];
+
+    for (let i = 0; i < 7; i += 1) {
+      const x0 = i * tileW;
+      const sc = schemes[i % 2];
+      const tg = createSvgEl('g', { transform: `translate(${x0}, 0)` });
+
+      // Bold tile divider
+      tg.appendChild(createSvgEl('rect', { x: 0, y: 3.5, width: 2.5, height: 35, fill: '#111111' }));
+
+      // Left stepped pyramid rising from bottom rail
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '2.5,38.5 2.5,11 11,11 11,20 19,20 19,29 27,29 27,38.5',
+          fill: sc.left,
+          stroke: '#111111',
+          'stroke-width': 2,
+          'stroke-linejoin': 'miter',
+        })
+      );
+      // White inner step highlight on left pyramid
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '5.5,36 5.5,24 13,24 13,31 19,31 19,36',
+          fill: '#FFFFFF',
+          stroke: '#111111',
+          'stroke-width': 1.4,
+        })
+      );
+
+      // Right stepped pyramid (mirrored)
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '81.5,38.5 81.5,11 73,11 73,20 65,20 65,29 57,29 57,38.5',
+          fill: sc.right,
+          stroke: '#111111',
+          'stroke-width': 2,
+          'stroke-linejoin': 'miter',
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '78.5,36 78.5,24 71,24 71,31 65,31 65,36',
+          fill: '#FFFFFF',
+          stroke: '#111111',
+          'stroke-width': 1.4,
+        })
+      );
+
+      // Top inverted accent triangles framing the central chevron
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '11,3.5 34,3.5 22.5,16',
+          fill: sc.chev,
+          stroke: '#111111',
+          'stroke-width': 1.8,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '50,3.5 73,3.5 61.5,16',
+          fill: sc.chev,
+          stroke: '#111111',
+          'stroke-width': 1.8,
+        })
+      );
+
+      // Central tall bold triangle with nested chevron
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '22,38.5 42,6.5 62,38.5',
+          fill: sc.tri,
+          stroke: '#111111',
+          'stroke-width': 2.2,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '29.5,38.5 42,17 54.5,38.5',
+          fill: '#FFFFFF',
+          stroke: '#111111',
+          'stroke-width': 1.8,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '34.5,38.5 42,25 49.5,38.5',
+          fill: sc.chev,
+          stroke: '#111111',
+          'stroke-width': 1.6,
+        })
+      );
+      tg.appendChild(
+        createSvgEl('polygon', {
+          points: '38.5,38.5 42,32 45.5,38.5',
+          fill: sc.inner,
+          stroke: '#111111',
+          'stroke-width': 1.2,
+        })
+      );
+
+      g.appendChild(tg);
+    }
+    return g;
+  };
+
+  // Top, Bottom, Left, Right mural borders
+  frag.appendChild(buildStrip('translate(6, -37)'));
+  frag.appendChild(buildStrip('translate(594, 637) rotate(180)'));
+  frag.appendChild(buildStrip('translate(637, 6) rotate(90)'));
+  frag.appendChild(buildStrip('translate(-37, 594) rotate(270)'));
+
+  // 4 Crisp Geometric Corner Medallions
+  const corners = [
+    [-38, -38],
+    [594, -38],
+    [594, 594],
+    [-38, 594],
+  ];
+  for (const [cx, cy] of corners) {
+    const cg = createSvgEl('g', { transform: `translate(${cx}, ${cy})` });
+    cg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 44, height: 44, fill: '#111111' }));
+    cg.appendChild(
+      createSvgEl('rect', {
+        x: 3.5,
+        y: 3.5,
+        width: 37,
+        height: 37,
+        fill: '#FFFFFF',
+        stroke: '#111111',
+        'stroke-width': 1.6,
+      })
+    );
+    cg.appendChild(
+      createSvgEl('polygon', {
+        points: '22,5.5 38.5,22 22,38.5 5.5,22',
+        fill: '#0057B8',
+        stroke: '#111111',
+        'stroke-width': 2,
+      })
+    );
+    cg.appendChild(
+      createSvgEl('rect', {
+        x: 13.5,
+        y: 13.5,
+        width: 17,
+        height: 17,
+        fill: '#D92B2B',
+        stroke: '#FFFFFF',
+        'stroke-width': 1.8,
+      })
+    );
+    cg.appendChild(
+      createSvgEl('polygon', {
+        points: '22,15 29,22 22,29 15,22',
+        fill: '#F4B400',
+        stroke: '#111111',
+        'stroke-width': 1.5,
+      })
+    );
+    cg.appendChild(createSvgEl('circle', { cx: 22, cy: 22, r: 2.6, fill: '#008751' }));
+    frag.appendChild(cg);
+  }
+
+  return frag;
+}
+
+function buildMastersFrame() {
+  const frag = document.createDocumentFragment();
+
+  // Solid jet-black beadwork loom backing
+  frag.appendChild(createSvgEl('rect', { x: -38, y: -38, width: 676, height: 676, fill: '#111111' }));
+
+  // Inline SVG pattern of rounded beads forming multicolored diamond lozenges (12 cols x 5 rows)
+  const palette = {
+    K: '#111111',
+    W: '#FFFFFF',
+    R: '#C81D25',
+    Y: '#F2B705',
+    B: '#1D4ED8',
+    G: '#15803D',
+  };
+
+  // Two alternating diamond lozenges per 12-bead repeat (Crimson/Gold & Royal Blue/Forest Green)
+  const grid = [
+    'KKWKKKKKKWKK',
+    'KWRWKKKKWBWK',
+    'WRYRWKKWBGBW',
+    'KWRWKKKKWBWK',
+    'KKWKKKKKKWKK',
+  ];
+  // Fill inter-diamond triangles with crisp secondary beads so the entire loom glows at full opacity
+  const richGrid = [
+    'GBWBGKKRYWRY',
+    'BWRWBGKYWBWY',
+    'WRYRWGGWBGBW',
+    'BWRWBGKYWBWY',
+    'GBWBGKKRYWRY',
+  ];
+
+  const beadW = 8.16;
+  const beadH = 7.4;
+  const patW = 12 * beadW; // 97.92 -> 6 repeats = 587.52 (clean fit over 588!)
+  const patH = 5 * beadH;  // 37
+
+  const defs = createSvgEl('defs');
+  const pat = createSvgEl('pattern', {
+    id: 'masters-bead-pattern',
+    width: patW,
+    height: patH,
+    patternUnits: 'userSpaceOnUse',
+  });
+  pat.appendChild(createSvgEl('rect', { x: 0, y: 0, width: patW, height: patH, fill: '#111111' }));
+
+  for (let row = 0; row < richGrid.length; row += 1) {
+    const line = richGrid[row];
+    for (let col = 0; col < line.length; col += 1) {
+      const code = line[col];
+      const fill = palette[code] || palette.K;
+      const bx = col * beadW + 0.55;
+      const by = row * beadH + 0.55;
+      const bw = beadW - 1.1;
+      const bh = beadH - 1.1;
+
+      pat.appendChild(
+        createSvgEl('rect', {
+          x: bx.toFixed(2),
+          y: by.toFixed(2),
+          width: bw.toFixed(2),
+          height: bh.toFixed(2),
+          rx: 2.8,
+          ry: 2.8,
+          fill,
+        })
+      );
+
+      // Glossy glass-bead specular highlight on every non-black bead
+      if (code !== 'K') {
+        pat.appendChild(
+          createSvgEl('ellipse', {
+            cx: (bx + bw * 0.36).toFixed(2),
+            cy: (by + bh * 0.3).toFixed(2),
+            rx: (bw * 0.24).toFixed(2),
+            ry: (bh * 0.16).toFixed(2),
+            fill: '#FFFFFF',
+            opacity: code === 'W' ? '0.65' : '0.38',
+          })
+        );
+      }
+    }
+  }
+  defs.appendChild(pat);
+  frag.appendChild(defs);
+
+  // Render all 4 beaded border strips cleanly using the single lightweight pattern
+  const strips = [
+    'translate(6, -34.5)',
+    'translate(594, 634.5) rotate(180)',
+    'translate(634.5, 6) rotate(90)',
+    'translate(-34.5, 594) rotate(270)',
+  ];
+  for (const transform of strips) {
+    const sg = createSvgEl('g', { transform });
+    sg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: patH, fill: 'url(#masters-bead-pattern)' }));
+    // Thin gold bead-cord borders
+    sg.appendChild(createSvgEl('line', { x1: 0, y1: -1.5, x2: 588, y2: -1.5, stroke: '#F2B705', 'stroke-width': 1.4 }));
+    sg.appendChild(createSvgEl('line', { x1: 0, y1: patH + 1.5, x2: 588, y2: patH + 1.5, stroke: '#F2B705', 'stroke-width': 1.4 }));
+    frag.appendChild(sg);
+  }
+
+  // 4 Beaded 5x5 Diamond Corner Rosettes
+  const cornerGrid = [
+    'KRWRK',
+    'RWYWR',
+    'WYBYW',
+    'RWYWR',
+    'KRWRK',
+  ];
+  const corners = [
+    [-36, -36],
+    [596, -36],
+    [596, 596],
+    [-36, 596],
+  ];
+  for (const [cx, cy] of corners) {
+    const cg = createSvgEl('g', { transform: `translate(${cx}, ${cy})` });
+    cg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 40, height: 40, fill: '#111111' }));
+    for (let r = 0; r < 5; r += 1) {
+      for (let c = 0; c < 5; c += 1) {
+        const code = cornerGrid[r][c];
+        cg.appendChild(
+          createSvgEl('rect', {
+            x: c * 7.8 + 0.9,
+            y: r * 7.8 + 0.9,
+            width: 6.4,
+            height: 6.4,
+            rx: 2.6,
+            fill: palette[code],
+          })
+        );
+      }
+    }
+    frag.appendChild(cg);
+  }
+
+  return frag;
+}
+
+function buildMastersCourtAccents() {
+  const frag = document.createDocumentFragment();
+  // Subtle shield-stitch corner lacing accents tucked cleanly in the 4 court corners
+  const corners = [
+    { x: 26, y: 26, rot: -45 },
+    { x: 574, y: 26, rot: 45 },
+    { x: 574, y: 574, rot: 135 },
+    { x: 26, y: 574, rot: -135 },
+  ];
+  for (const c of corners) {
+    const g = createSvgEl('g', { transform: `translate(${c.x}, ${c.y}) rotate(${c.rot})` });
+    g.appendChild(createSvgEl('line', { x1: 0, y1: -11, x2: 0, y2: 11, stroke: '#120803', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    for (const dy of [-6.5, 0, 6.5]) {
+      g.appendChild(
+        createSvgEl('rect', {
+          x: -5.5,
+          y: dy - 1.6,
+          width: 11,
+          height: 3.2,
+          rx: 1.5,
+          fill: '#F3D99B',
+          stroke: '#160A04',
+          'stroke-width': 0.9,
+          opacity: 0.72,
+        })
+      );
+    }
+    frag.appendChild(g);
+  }
+  return frag;
+}
+
+function buildPremierFrame() {
+  const frag = document.createDocumentFragment();
+
+  // Crisp woven cream border base (#F3EAD8) with subtle textile weave pattern
+  const defs = createSvgEl('defs');
+  const weavePat = createSvgEl('pattern', {
+    id: 'premier-weave-pattern',
+    width: 10,
+    height: 10,
+    patternUnits: 'userSpaceOnUse',
+  });
+  weavePat.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 10, height: 10, fill: '#F3EAD8' }));
+  weavePat.appendChild(createSvgEl('path', { d: 'M0 2.5 H10 M0 7.5 H10', stroke: '#DFD2B8', 'stroke-width': 0.85 }));
+  weavePat.appendChild(createSvgEl('path', { d: 'M2.5 0 V10 M7.5 0 V10', stroke: '#E8DEC7', 'stroke-width': 0.85 }));
+  defs.appendChild(weavePat);
+
+  // Repeating black-and-ochre diamond trim strip (width 28, 21 tiles = 588 exact!)
+  const trimPat = createSvgEl('pattern', {
+    id: 'premier-diamond-trim',
+    width: 28,
+    height: 16,
+    patternUnits: 'userSpaceOnUse',
+  });
+  trimPat.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 28, height: 16, fill: '#F3EAD8' }));
+  // Outer bold black diamond
+  trimPat.appendChild(
+    createSvgEl('polygon', {
+      points: '14,1 26,8 14,15 2,8',
+      fill: '#141414',
     })
   );
+  // Inner warm ochre diamond
+  trimPat.appendChild(
+    createSvgEl('polygon', {
+      points: '14,3.8 21.4,8 14,12.2 6.6,8',
+      fill: '#D68C2E',
+    })
+  );
+  // Crisp cream center pip
+  trimPat.appendChild(createSvgEl('circle', { cx: 14, cy: 8, r: 1.7, fill: '#F3EAD8' }));
+  // Small black accent dots between diamonds
+  trimPat.appendChild(createSvgEl('circle', { cx: 0, cy: 8, r: 1.6, fill: '#141414' }));
+  trimPat.appendChild(createSvgEl('circle', { cx: 28, cy: 8, r: 1.6, fill: '#141414' }));
+  defs.appendChild(trimPat);
+  frag.appendChild(defs);
 
-  // Subtle crimped crown teeth for Township Street vintage bottle-cap pieces
-  if (isBottleCap) {
+  // Woven cream foundation
+  frag.appendChild(createSvgEl('rect', { x: -38, y: -38, width: 676, height: 676, fill: 'url(#premier-weave-pattern)' }));
+
+  // Sharp parallel black braid stripes wrapping the outer & inner frame edges
+  frag.appendChild(createSvgEl('rect', { x: -35, y: -35, width: 670, height: 670, rx: 19, fill: 'none', stroke: '#141414', 'stroke-width': 4.8 }));
+  frag.appendChild(createSvgEl('rect', { x: -27.5, y: -27.5, width: 655, height: 655, rx: 16, fill: 'none', stroke: '#141414', 'stroke-width': 2.6 }));
+  frag.appendChild(createSvgEl('rect', { x: -3.5, y: -3.5, width: 607, height: 607, rx: 12, fill: 'none', stroke: '#141414', 'stroke-width': 3.4 }));
+  frag.appendChild(createSvgEl('rect', { x: 2.5, y: 2.5, width: 595, height: 595, rx: 10.5, fill: 'none', stroke: '#141414', 'stroke-width': 1.8 }));
+
+  // Black-and-ochre diamond trim along all 4 woven side channels
+  const strips = [
+    'translate(6, -23.5)',
+    'translate(594, 623.5) rotate(180)',
+    'translate(623.5, 6) rotate(90)',
+    'translate(-23.5, 594) rotate(270)',
+  ];
+  for (const transform of strips) {
+    const sg = createSvgEl('g', { transform });
+    sg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: 588, height: 16, fill: 'url(#premier-diamond-trim)' }));
+    frag.appendChild(sg);
+  }
+
+  // 4 Crisp Braided Corner Rosettes (black, cream, and ochre)
+  const corners = [
+    [-16, -16],
+    [616, -16],
+    [616, 616],
+    [-16, 616],
+  ];
+  for (const [cx, cy] of corners) {
+    const cg = createSvgEl('g', { transform: `translate(${cx}, ${cy})` });
+    cg.appendChild(createSvgEl('rect', { x: -9.5, y: -9.5, width: 19, height: 19, fill: '#141414', rx: 2 }));
+    cg.appendChild(createSvgEl('polygon', { points: '0,-7.5 7.5,0 0,7.5 -7.5,0', fill: '#F3EAD8' }));
+    cg.appendChild(createSvgEl('polygon', { points: '0,-4.5 4.5,0 0,4.5 -4.5,0', fill: '#D68C2E' }));
+    cg.appendChild(createSvgEl('circle', { cx: 0, cy: 0, r: 1.6, fill: '#141414' }));
+    frag.appendChild(cg);
+  }
+
+  return frag;
+}
+
+/* ============================================================================
+ * Bespoke Weighted 3D Medallion Piece Artwork per Theme
+ * ============================================================================ */
+
+function buildCowVisual(owner, cx, cy, themeKey, { filterId = 'piece-shadow' } = {}) {
+  const frag = document.createDocumentFragment();
+  const isLight = owner === 'light';
+
+  if (themeKey === 'arena') {
+    if (isLight) {
+      // Grand Arena Light: Cobalt blue & gold geometric ring with crisp ivory center
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS,
+          fill: '#0057B8',
+          stroke: '#111111',
+          'stroke-width': 1.5,
+          filter: `url(#${filterId})`,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS - 3.6,
+          fill: '#F4B400',
+          stroke: '#111111',
+          'stroke-width': 1.1,
+        })
+      );
+      // 4 crisp geometric cardinal ticks on the cobalt/gold ring
+      for (const [dx, dy] of [[0, -19.5], [19.5, 0], [0, 19.5], [-19.5, 0]]) {
+        frag.appendChild(createSvgEl('circle', { cx: cx + dx, cy: cy + dy, r: 1.4, fill: '#FFFFFF' }));
+      }
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS - 6.6,
+          fill: 'url(#cow-light-grad)',
+          stroke: '#111111',
+          'stroke-width': 1.0,
+        })
+      );
+      // Crisp cobalt & gold center geometric diamond detail
+      frag.appendChild(
+        createSvgEl('polygon', {
+          points: `${cx},${cy - 7.2} ${cx + 7.2},${cy} ${cx},${cy + 7.2} ${cx - 7.2},${cy}`,
+          fill: '#0057B8',
+          stroke: '#111111',
+          'stroke-width': 1.1,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('polygon', {
+          points: `${cx},${cy - 3.5} ${cx + 3.5},${cy} ${cx},${cy + 3.5} ${cx - 3.5},${cy}`,
+          fill: '#F4B400',
+        })
+      );
+    } else {
+      // Grand Arena Dark: Deep crimson & obsidian ring with ochre-gold center detail
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS,
+          fill: '#D92B2B',
+          stroke: '#111111',
+          'stroke-width': 1.5,
+          filter: `url(#${filterId})`,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS - 3.8,
+          fill: 'url(#cow-dark-grad)',
+          stroke: '#F4B400',
+          'stroke-width': 1.2,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('path', {
+          d: `M ${cx - 11.5} ${cy - 7} A 13.5 13.5 0 0 1 ${cx + 5.5} ${cy - 12.2}`,
+          fill: 'none',
+          stroke: 'rgba(255, 255, 255, 0.34)',
+          'stroke-width': 1.8,
+          'stroke-linecap': 'round',
+        })
+      );
+      // Ochre-gold geometric center detail
+      frag.appendChild(
+        createSvgEl('polygon', {
+          points: `${cx},${cy - 7.4} ${cx + 7.4},${cy} ${cx},${cy + 7.4} ${cx - 7.4},${cy}`,
+          fill: 'none',
+          stroke: '#F4B400',
+          'stroke-width': 1.8,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('polygon', {
+          points: `${cx},${cy - 3.6} ${cx + 3.6},${cy} ${cx},${cy + 3.6} ${cx - 3.6},${cy}`,
+          fill: '#F4B400',
+        })
+      );
+    }
+    return frag;
+  }
+
+  if (themeKey === 'masters') {
+    if (isLight) {
+      // Master's Cup Light: Warm ivory bone medallion with metallic gold rim & black shield-stitch center
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS,
+          fill: '#F2B705',
+          stroke: '#4A3306',
+          'stroke-width': 1.3,
+          filter: `url(#${filterId})`,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS - 3.0,
+          fill: 'url(#cow-light-grad)',
+          stroke: 'rgba(255, 255, 255, 0.55)',
+          'stroke-width': 0.9,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: 15.2,
+          fill: 'none',
+          stroke: 'rgba(138, 98, 28, 0.36)',
+          'stroke-width': 1.2,
+        })
+      );
+      // Crisp black shield-stitch center detail
+      frag.appendChild(
+        createSvgEl('line', {
+          x1: cx,
+          y1: cy - 8.5,
+          x2: cx,
+          y2: cy + 8.5,
+          stroke: '#111111',
+          'stroke-width': 1.9,
+          'stroke-linecap': 'round',
+        })
+      );
+      for (const dy of [-4.8, 0, 4.8]) {
+        frag.appendChild(
+          createSvgEl('rect', {
+            x: cx - 5.2,
+            y: cy + dy - 1.35,
+            width: 10.4,
+            height: 2.7,
+            rx: 1.3,
+            fill: '#111111',
+          })
+        );
+      }
+    } else {
+      // Master's Cup Dark: Jet ebony medallion encircled by tiny red, yellow, and white bead dots
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS,
+          fill: '#141418',
+          stroke: '#000000',
+          'stroke-width': 1.2,
+          filter: `url(#${filterId})`,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: COW_RADIUS - 1.8,
+          fill: 'url(#cow-dark-grad)',
+        })
+      );
+      // 12 tiny red, yellow, and white bead dots encircling the ebony medallion
+      const beadColors = ['#C81D25', '#F2B705', '#FFFFFF'];
+      const beadRingR = COW_RADIUS - 3.6;
+      for (let i = 0; i < 12; i += 1) {
+        const ang = (Math.PI * 2 * i) / 12 - Math.PI / 2;
+        frag.appendChild(
+          createSvgEl('circle', {
+            cx: (cx + Math.cos(ang) * beadRingR).toFixed(2),
+            cy: (cy + Math.sin(ang) * beadRingR).toFixed(2),
+            r: 2.15,
+            fill: beadColors[i % 3],
+            stroke: '#09090B',
+            'stroke-width': 0.55,
+          })
+        );
+      }
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx,
+          cy,
+          r: 12.8,
+          fill: 'none',
+          stroke: 'rgba(242, 183, 5, 0.42)',
+          'stroke-width': 1.2,
+        })
+      );
+      frag.appendChild(
+        createSvgEl('path', {
+          d: `M ${cx - 9} ${cy - 5.5} A 10.5 10.5 0 0 1 ${cx + 4.5} ${cy - 9.5}`,
+          fill: 'none',
+          stroke: 'rgba(255, 255, 255, 0.36)',
+          'stroke-width': 1.7,
+          'stroke-linecap': 'round',
+        })
+      );
+      frag.appendChild(createSvgEl('circle', { cx, cy, r: 3.1, fill: '#F2B705' }));
+    }
+    return frag;
+  }
+
+  // Premier Open ('premier')
+  if (isLight) {
+    // Premier Open Light: Crisp ivory medallion with concentric black braid rings
     frag.appendChild(
       createSvgEl('circle', {
         cx,
         cy,
-        r: COW_RADIUS + 0.5,
+        r: COW_RADIUS,
+        fill: '#141414',
+        filter: `url(#${filterId})`,
+      })
+    );
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: COW_RADIUS - 2.3,
+        fill: 'url(#cow-light-grad)',
+      })
+    );
+    // Concentric black braid rings
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: 16.4,
         fill: 'none',
-        stroke: rimColor,
-        'stroke-width': 2.6,
-        'stroke-dasharray': '2.4 4.8',
+        stroke: '#141414',
+        'stroke-width': 2.2,
+      })
+    );
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: 11.4,
+        fill: 'none',
+        stroke: '#141414',
+        'stroke-width': 1.5,
+      })
+    );
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: 6.4,
+        fill: 'none',
+        stroke: '#141414',
+        'stroke-width': 1.3,
+      })
+    );
+    frag.appendChild(createSvgEl('circle', { cx, cy, r: 2.4, fill: '#141414' }));
+  } else {
+    // Premier Open Dark: Glossy obsidian medallion trimmed with turquoise (#2A9D8F) and white bead dots
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: COW_RADIUS,
+        fill: '#14161A',
+        stroke: '#000000',
+        'stroke-width': 1.2,
+        filter: `url(#${filterId})`,
+      })
+    );
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: COW_RADIUS - 1.7,
+        fill: 'url(#cow-dark-grad)',
+      })
+    );
+    // 12 alternating turquoise & white bead dots around rim
+    const beadRingR = COW_RADIUS - 3.6;
+    for (let i = 0; i < 12; i += 1) {
+      const ang = (Math.PI * 2 * i) / 12 - Math.PI / 2;
+      frag.appendChild(
+        createSvgEl('circle', {
+          cx: (cx + Math.cos(ang) * beadRingR).toFixed(2),
+          cy: (cy + Math.sin(ang) * beadRingR).toFixed(2),
+          r: 2.15,
+          fill: i % 2 === 0 ? '#2A9D8F' : '#FFFFFF',
+          stroke: '#08090B',
+          'stroke-width': 0.55,
+        })
+      );
+    }
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: 12.6,
+        fill: 'none',
+        stroke: 'rgba(42, 157, 143, 0.55)',
+        'stroke-width': 1.3,
+      })
+    );
+    frag.appendChild(
+      createSvgEl('path', {
+        d: `M ${cx - 9} ${cy - 5.5} A 10.5 10.5 0 0 1 ${cx + 4.5} ${cy - 9.5}`,
+        fill: 'none',
+        stroke: 'rgba(255, 255, 255, 0.36)',
+        'stroke-width': 1.7,
         'stroke-linecap': 'round',
       })
     );
+    frag.appendChild(
+      createSvgEl('circle', {
+        cx,
+        cy,
+        r: 3.4,
+        fill: '#2A9D8F',
+        stroke: '#FFFFFF',
+        'stroke-width': 0.9,
+      })
+    );
   }
-
-  // 2. Weighted 3D domed center disc
-  frag.appendChild(
-    createSvgEl('circle', {
-      cx,
-      cy,
-      r: COW_RADIUS - 2.7,
-      fill: isLight ? 'url(#cow-light-grad)' : 'url(#cow-dark-grad)',
-      stroke: isLight ? 'rgba(255, 255, 255, 0.48)' : 'rgba(255, 255, 255, 0.16)',
-      'stroke-width': 0.9,
-    })
-  );
-
-  // 3. Turned inner lathe ring
-  frag.appendChild(
-    createSvgEl('circle', {
-      cx,
-      cy,
-      r: 15.2,
-      fill: 'none',
-      stroke: grooveColor,
-      'stroke-width': 1.35,
-    })
-  );
-
-  // 4. Top-left curved specular sheen catching the spotlight
-  frag.appendChild(
-    createSvgEl('path', {
-      d: `M ${cx - 12.2} ${cy - 7.5} A 14.5 14.5 0 0 1 ${cx + 6.2} ${cy - 13.0}`,
-      fill: 'none',
-      stroke: isLight ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.34)',
-      'stroke-width': 1.9,
-      'stroke-linecap': 'round',
-    })
-  );
-
-  // 5. Minimal engraved Nguni cow-horn & diamond emblem in center
-  frag.appendChild(
-    createSvgEl('path', {
-      d: `M ${cx - 7.4} ${cy - 4.8} C ${cx - 5.6} ${cy + 2.0}, ${cx + 5.6} ${cy + 2.0}, ${cx + 7.4} ${cy - 4.8}`,
-      fill: 'none',
-      stroke: emblemColor,
-      'stroke-width': 1.85,
-      'stroke-linecap': 'round',
-      opacity: isLight ? 0.86 : 0.94,
-    })
-  );
-  frag.appendChild(
-    createSvgEl('path', {
-      d: `M ${cx} ${cy + 2.0} L ${cx + 2.3} ${cy + 4.5} L ${cx} ${cy + 7.0} L ${cx - 2.3} ${cy + 4.5} Z`,
-      fill: emblemColor,
-      opacity: isLight ? 0.8 : 0.9,
-    })
-  );
 
   return frag;
 }
 
 /**
  * Lightweight 60fps Canvas particle controller for board capture/mill sparks
- * and victory confetti embers behind the Game Over card. Auto-sleeps when idle.
+ * and victory confetti behind the Game Over card. Auto-sleeps when idle.
  */
 class ParticleSystem {
   constructor(boardCanvas, victoryCanvas) {
@@ -266,13 +948,19 @@ class ParticleSystem {
     return { w: rect.width, h: rect.height };
   }
 
-  spawnBoardBurst(svgX, svgY, colors, count = 20, power = 1) {
+  _svgToBoardPx(svgX, svgY, dims) {
+    return {
+      x: ((svgX - VIEWBOX_MIN) / VIEWBOX_SIZE) * dims.w,
+      y: ((svgY - VIEWBOX_MIN) / VIEWBOX_SIZE) * dims.h,
+    };
+  }
+
+  spawnBoardBurst(svgX, svgY, colors, count = 22, power = 1) {
     if (this.reducedMotion || !this.boardCanvas) return;
     const dims = this._syncCanvasSize(this.boardCanvas, this.boardCtx);
     if (!dims) return;
 
-    const px = (svgX / 600) * dims.w;
-    const py = (svgY / 600) * dims.h;
+    const { x: px, y: py } = this._svgToBoardPx(svgX, svgY, dims);
 
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
@@ -282,7 +970,7 @@ class ParticleSystem {
         y: py,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: 1.8 + Math.random() * 2.8,
+        size: 1.9 + Math.random() * 2.8,
         life: 0,
         maxLife: 0.28 + Math.random() * 0.22,
         color: colors[i % colors.length],
@@ -298,19 +986,20 @@ class ParticleSystem {
 
     const p0 = nodeCoords(mill[0]);
     const p2 = nodeCoords(mill[2]);
-    const count = 13;
+    const count = 14;
     for (let i = 0; i < count; i += 1) {
       const t = i / (count - 1);
       const sx = p0.cx + (p2.cx - p0.cx) * t;
       const sy = p0.cy + (p2.cy - p0.cy) * t;
+      const { x, y } = this._svgToBoardPx(sx, sy, dims);
       const angle = Math.random() * Math.PI * 2;
       const speed = 18 + Math.random() * 44;
       this.boardParticles.push({
-        x: (sx / 600) * dims.w,
-        y: (sy / 600) * dims.h,
+        x,
+        y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 12,
-        size: 1.7 + Math.random() * 2.2,
+        size: 1.8 + Math.random() * 2.2,
         life: 0,
         maxLife: 0.34 + Math.random() * 0.22,
         color: colors[i % colors.length],
@@ -327,7 +1016,7 @@ class ParticleSystem {
     const palette =
       colors && colors.length > 0
         ? colors
-        : ['#ffd86b', '#f2b84b', '#fff5d6', '#e89b3c', '#00a862', '#e03c31'];
+        : ['#0057B8', '#F4B400', '#D92B2B', '#008751', '#FFFFFF'];
     const cx = dims.w * 0.5;
     const cy = dims.h * 0.45;
 
@@ -339,7 +1028,7 @@ class ParticleSystem {
         y: cy + (Math.random() - 0.5) * 60,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 75,
-        w: 4.8 + Math.random() * 5,
+        w: 5.0 + Math.random() * 5,
         h: 3.0 + Math.random() * 3.5,
         rot: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 9,
@@ -429,7 +1118,7 @@ class ParticleSystem {
           const remain = 1 - p.life / p.maxLife;
           const alpha = remain < 0.32 ? remain / 0.32 : 1;
           this.victoryCtx.save();
-          this.victoryCtx.globalAlpha = alpha * 0.92;
+          this.victoryCtx.globalAlpha = alpha * 0.94;
           this.victoryCtx.translate(p.x, p.y);
           this.victoryCtx.rotate(p.rot);
           this.victoryCtx.fillStyle = p.color;
@@ -456,7 +1145,7 @@ class ParticleSystem {
 
 class MorabarabaApp {
   constructor() {
-    // Theme configuration (persisted in localStorage, Mzansi Heritage default)
+    // Theme configuration (persisted in localStorage, Grand Arena default)
     this.theme = this._readSavedTheme();
 
     // Game mode configuration (defaults shown in initial Setup modal)
@@ -541,6 +1230,8 @@ class MorabarabaApp {
     // Board & SVG layers
     this.elBoardFrame = document.getElementById('board-frame');
     this.boardSvg = document.getElementById('board-svg');
+    this.layerThemeFrame = document.getElementById('layer-theme-frame');
+    this.layerCourtAccents = document.getElementById('layer-court-accents');
     this.layerLines = document.getElementById('layer-lines');
     this.layerMills = document.getElementById('layer-mills');
     this.layerPips = document.getElementById('layer-pips');
@@ -576,11 +1267,11 @@ class MorabarabaApp {
     } catch {
       // Ignore storage errors
     }
-    return 'heritage';
+    return 'arena';
   }
 
   _applyTheme(themeKey, { persist = true, skipRender = false } = {}) {
-    const key = THEMES[themeKey] ? themeKey : 'heritage';
+    const key = THEMES[themeKey] ? themeKey : 'arena';
     const cfg = THEMES[key];
     this.theme = key;
 
@@ -600,6 +1291,18 @@ class MorabarabaApp {
     setStops('grad-light', cfg.lightStops);
     setStops('grad-dark', cfg.darkStops);
 
+    // Rebuild full-opacity inline SVG decorative border frame & court accents
+    this.layerThemeFrame.replaceChildren();
+    this.layerCourtAccents.replaceChildren();
+    if (key === 'arena') {
+      this.layerThemeFrame.appendChild(buildArenaFrame());
+    } else if (key === 'masters') {
+      this.layerThemeFrame.appendChild(buildMastersFrame());
+      this.layerCourtAccents.appendChild(buildMastersCourtAccents());
+    } else {
+      this.layerThemeFrame.appendChild(buildPremierFrame());
+    }
+
     if (persist) {
       try {
         window.localStorage.setItem(STORAGE_THEME_KEY, key);
@@ -614,7 +1317,7 @@ class MorabarabaApp {
   }
 
   _getThemeConfig() {
-    return THEMES[this.theme] || THEMES.heritage;
+    return THEMES[this.theme] || THEMES.arena;
   }
 
   _isAiTurn(state = this.state) {
@@ -654,7 +1357,7 @@ class MorabarabaApp {
   }
 
   _buildStaticBoard() {
-    // 1. Layered inlaid / chalk board lines
+    // 1. Layered inlaid / etched playing lines
     for (const [a, b] of EDGES) {
       const p1 = nodeCoords(a);
       const p2 = nodeCoords(b);
@@ -662,9 +1365,9 @@ class MorabarabaApp {
       this.layerLines.appendChild(
         createSvgEl('line', {
           x1: p1.cx,
-          y1: p1.cy + 1.3,
+          y1: p1.cy + 1.2,
           x2: p2.cx,
-          y2: p2.cy + 1.3,
+          y2: p2.cy + 1.2,
           class: 'board-line-groove',
         })
       );
@@ -688,13 +1391,13 @@ class MorabarabaApp {
       );
     }
 
-    // 2. 24 Subtle recessed intersection sockets
+    // 2. 24 Recessed intersection sockets
     for (let i = 0; i < NODES.length; i += 1) {
       const { cx, cy } = nodeCoords(i);
       const socket = createSvgEl('g', { class: 'node-socket' });
       socket.appendChild(createSvgEl('circle', { cx, cy: cy + 0.6, r: 9.2, class: 'socket-rim' }));
       socket.appendChild(createSvgEl('circle', { cx, cy, r: 8.1, class: 'socket-well' }));
-      socket.appendChild(createSvgEl('circle', { cx, cy, r: 2.2, class: 'socket-pin' }));
+      socket.appendChild(createSvgEl('circle', { cx, cy, r: 2.3, class: 'socket-pin' }));
       this.layerPips.appendChild(socket);
     }
 
@@ -738,7 +1441,7 @@ class MorabarabaApp {
     const { cx, cy } = nodeCoords(targetNodeId);
     const themeCfg = this._getThemeConfig();
 
-    // 1. Subtle 2–3px board shake (re-triggered cleanly on sequential double captures)
+    // 1. Subtle 2px board shake
     this.elBoardFrame.classList.remove('is-shaking', 'is-shaking-hard');
     void this.elBoardFrame.offsetWidth;
     const shakeClass = isSecondCapture ? 'is-shaking-hard' : 'is-shaking';
@@ -747,9 +1450,9 @@ class MorabarabaApp {
     this.shakeTimerId = window.setTimeout(() => {
       this.elBoardFrame.classList.remove('is-shaking', 'is-shaking-hard');
       this.shakeTimerId = null;
-    }, 270);
+    }, 260);
 
-    // 2. Fast shrink-pop animation on the captured cow + impact flash ring
+    // 2. Fast shrink-pop animation on captured cow + flash ring
     const flash = createSvgEl('circle', {
       cx,
       cy,
@@ -757,7 +1460,7 @@ class MorabarabaApp {
       class: 'capture-flash-ring',
     });
     const ghost = createSvgEl('g', { class: 'captured-ghost' });
-    ghost.appendChild(buildCowVisual(capturedOwner, cx, cy, themeCfg, { filterId: 'piece-shadow' }));
+    ghost.appendChild(buildCowVisual(capturedOwner, cx, cy, this.theme, { filterId: 'piece-shadow' }));
     this.layerFx.appendChild(flash);
     this.layerFx.appendChild(ghost);
     window.setTimeout(() => {
@@ -765,12 +1468,12 @@ class MorabarabaApp {
       ghost.remove();
     }, 280);
 
-    // 3. Quick 60fps spark burst synced with capture sound
+    // 3. 60fps Canvas spark burst
     this.fx.spawnBoardBurst(
       cx,
       cy,
       themeCfg.sparkColors,
-      isSecondCapture ? 28 : 20,
+      isSecondCapture ? 28 : 22,
       isSecondCapture ? 1.2 : 1.0
     );
   }
@@ -961,9 +1664,7 @@ class MorabarabaApp {
     sound.playSelect();
 
     const g = createSvgEl('g', { class: 'drag-cow' });
-    g.appendChild(
-      buildCowVisual(drag.owner, 0, 0, this._getThemeConfig(), { filterId: 'drag-shadow' })
-    );
+    g.appendChild(buildCowVisual(drag.owner, 0, 0, this.theme, { filterId: 'drag-shadow' }));
     this.layerDrag.replaceChildren(g);
     drag.dragEl = g;
 
@@ -975,8 +1676,8 @@ class MorabarabaApp {
     const drag = this.drag;
     const raw = this._clientToSvg(e.clientX, e.clientY);
     const thumbOffset = drag.pointerType === 'touch' ? -28 : -10;
-    const liftedX = Math.max(24, Math.min(576, raw.x));
-    const liftedY = Math.max(24, Math.min(576, raw.y + thumbOffset));
+    const liftedX = Math.max(16, Math.min(584, raw.x));
+    const liftedY = Math.max(16, Math.min(584, raw.y + thumbOffset));
 
     drag.currentX = liftedX;
     drag.currentY = liftedY;
@@ -1049,7 +1750,7 @@ class MorabarabaApp {
 
     const g = createSvgEl('g', { class: 'drag-cow' });
     g.appendChild(
-      buildCowVisual(owner, 0, 0, this._getThemeConfig(), {
+      buildCowVisual(owner, 0, 0, this.theme, {
         filterId: isFly ? 'drag-shadow' : 'piece-shadow',
       })
     );
@@ -1119,7 +1820,7 @@ class MorabarabaApp {
       if (e.key === 'Escape' && !this.elSetupModal.hidden) closeIfAllowed();
     });
 
-    // Live-preview and persist South African theme selection immediately
+    // Live-preview and persist Court Theme immediately on tap
     this.elSetupModal.querySelectorAll('[data-setup-theme]').forEach((btn) => {
       btn.addEventListener('click', () => {
         sound.unlock();
@@ -1197,8 +1898,8 @@ class MorabarabaApp {
 
     this.elSetupTitle.textContent = isLaunch ? 'Morabaraba' : 'Game Setup';
     this.elSetupSubtitle.textContent = isLaunch
-      ? 'Choose your theme, mode, and start playing'
-      : 'Theme updates live · Start Game applies new match settings';
+      ? 'Choose your court, mode, and start playing'
+      : 'Theme switches live · Start Game begins a new match';
     this.elBtnSetupClose.hidden = isLaunch;
     this.elBtnSetupCancel.hidden = isLaunch;
     this.elSetupActions.classList.toggle('is-single', isLaunch);
@@ -1326,7 +2027,7 @@ class MorabarabaApp {
       sound.playGameOver(next.status === 'draw');
     }
 
-    // Render first so Game Over overlay & victory canvas are visible before spawning confetti behind the card
+    // Render first so Game Over overlay & victory canvas are visible before spawning confetti
     this.render();
 
     if (next.status === 'won') {
@@ -1431,7 +2132,6 @@ class MorabarabaApp {
     const darkPhase = getPlayerPhase(state, 'dark');
     const isAiMode = this.mode === 'ai';
 
-    // Role badges (You / AI) in vs AI mode
     this.elRoleLight.hidden = !isAiMode;
     this.elRoleDark.hidden = !isAiMode;
     if (isAiMode) {
@@ -1442,7 +2142,6 @@ class MorabarabaApp {
       this.elRoleDark.className = `role-badge ${lightIsHuman ? 'is-ai' : 'is-human'}`;
     }
 
-    // Player cards
     this.elHandLight.textContent = String(state.inHand.light);
     this.elHandDark.textContent = String(state.inHand.dark);
     this.elBoardLight.textContent = String(countBoardCows(state.board, 'light'));
@@ -1456,7 +2155,6 @@ class MorabarabaApp {
     this.elCardLight.classList.toggle('is-winner', state.status === 'won' && state.winner === 'light');
     this.elCardDark.classList.toggle('is-winner', state.status === 'won' && state.winner === 'dark');
 
-    // Temporary Capture pill above the board (left side, opposite the Sound icon)
     if (state.status === 'playing' && state.pendingCaptures > 0) {
       this.elCapturePill.hidden = false;
       this.elCapturePill.textContent = `Capture ${state.pendingCaptures}`;
@@ -1471,7 +2169,6 @@ class MorabarabaApp {
       }
     }
 
-    // Game Over Overlay
     if (state.status !== 'playing' && !this.gameOverDismissed) {
       const reason = END_REASON_LABELS[state.endReason] || 'Match complete.';
       if (state.status === 'won') {
@@ -1501,7 +2198,6 @@ class MorabarabaApp {
     const phase = getPlayerPhase(state, current);
     const lightFlying = state.status === 'playing' && getPlayerPhase(state, 'light') === 'flying';
     const darkFlying = state.status === 'playing' && getPlayerPhase(state, 'dark') === 'flying';
-    const themeCfg = this._getThemeConfig();
     const humanCanAct =
       this.hasStartedGame &&
       state.status === 'playing' &&
@@ -1512,11 +2208,20 @@ class MorabarabaApp {
     this.layerTargets.replaceChildren();
     this.layerPieces.replaceChildren();
 
-    // 1. Animated golden mill beams whenever a mill (or double mill) is active
+    // 1. Animated golden mill beams (with dark contrast halo so it glows brightly on all 3 surfaces)
     if (state.formedMills.length > 0 && state.pendingCaptures > 0) {
       for (const mill of state.formedMills) {
         const start = nodeCoords(mill[0]);
         const end = nodeCoords(mill[2]);
+        this.layerMills.appendChild(
+          createSvgEl('line', {
+            x1: start.cx,
+            y1: start.cy,
+            x2: end.cx,
+            y2: end.cy,
+            class: 'mill-beam-outline',
+          })
+        );
         this.layerMills.appendChild(
           createSvgEl('line', {
             x1: start.cx,
@@ -1552,7 +2257,7 @@ class MorabarabaApp {
       );
     }
 
-    // 3. Soft glowing ring on the last moved / placed node so AI moves are easy to follow
+    // 3. Last-move glowing ring
     const lastTargetNode =
       state.lastMove && state.lastMove.type !== 'capture' ? state.lastMove.to : null;
     if (lastTargetNode !== null && lastTargetNode !== this.hiddenNode && state.board[lastTargetNode]) {
@@ -1655,7 +2360,7 @@ class MorabarabaApp {
       }
     }
 
-    // 5. Render weighted 3D Nguni-emblem cows + Flying aura & state halos
+    // 5. Render bespoke themed medallions + Flying aura & state halos
     const opponent = getOpponent(current);
 
     for (let i = 0; i < state.board.length; i += 1) {
@@ -1685,7 +2390,6 @@ class MorabarabaApp {
         }`,
       });
 
-      // Soft pulsing gold Flying aura around a player's 3 cows in Flying phase
       if (isOwnerFlying && !isCapturable && !isSelected) {
         g.appendChild(
           createSvgEl('circle', {
@@ -1751,7 +2455,7 @@ class MorabarabaApp {
         );
       }
 
-      g.appendChild(buildCowVisual(owner, cx, cy, themeCfg, { filterId: 'piece-shadow' }));
+      g.appendChild(buildCowVisual(owner, cx, cy, this.theme, { filterId: 'piece-shadow' }));
       this.layerPieces.appendChild(g);
     }
 
